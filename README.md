@@ -37,6 +37,7 @@ bench/fixcases/      a developer's case sets: past fixes or seeded bugs, tests h
 bench/suites/        Eval-Kit suites generated from the cases (python3 -m bench suite <expert>)
 bench/scorer/        recall, precision and severity agreement against the key
 reports/<expert>/    committed results, <date>-<variant>.md, graded runs beside them
+reports/SCOREBOARD.md  one table of PRs, recall and precision per expert (python3 -m bench scoreboard)
 orchestrator/        generates a new expert from an interview answer (skill: .claude/skills/expert-generator)
 sync/                how approved prompts reach target repos
 docs/                Codex dispatch procedure

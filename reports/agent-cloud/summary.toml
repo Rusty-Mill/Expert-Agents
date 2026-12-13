@@ -1,0 +1,11 @@
+report = "2026-10-31-baseline.md"
+status = "archive"
+cases = 2
+runs = 10
+recall = 0.38
+precision = 1.0
+caveats = [
+  "author-run archive, not independently reproduced",
+  "field-found keys (no reviewed PRs)",
+  "runs shared one TMPDIR",
+]

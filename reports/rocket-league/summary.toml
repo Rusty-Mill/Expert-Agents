@@ -1,0 +1,10 @@
+report = "2026-10-31-baseline.md"
+status = "archive"
+cases = 4
+runs = 20
+recall = 0.53
+precision = 1.0
+caveats = [
+  "author-run archive, not independently reproduced",
+  "v2 breadth prompt (recall 0.61, precision 0.95) is dev-set only; not the headline",
+]
