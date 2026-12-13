@@ -6,6 +6,13 @@ this log tracks commits against `main`.
 
 ---
 
+## Unreleased
+
+- **Added:** `evals/suite.toml`, an Eval-Kit suite (control vs skill) with the four v1.2.0 gaps
+  as explicit checks, a trigger case and a near-miss case. `evals/evals.json` is kept.
+
+---
+
 ## v1.3.0 — Bench on Eval-Kit
 **2026-10-31**
 
