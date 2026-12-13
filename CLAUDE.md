@@ -22,8 +22,13 @@ copy the file's text anywhere.
 - When the user answers, pass the answer to the expert to record.
   Don't write DECISIONS.md or remind-me yourself; one writer keeps each
   answer recorded exactly once.
-- Non-blocking? Take the expert's recommendation, keep going, and add the
-  question to docs/handoff/OPEN_QUESTIONS.md.
+- Non-blocking *default* (a reversible choice the expert tiers `default`)?
+  Take it, keep going, and add the question to docs/handoff/OPEN_QUESTIONS.md.
+  This never applies to an ESCALATE, whatever its RECOMMEND says, or to
+  anything with `REVERSES:` a `[stated]` row, API billing, or deleting
+  branches or data: defer that action until the user answers, leave existing
+  behaviour unchanged, record nothing as settled, and continue only
+  independent work.
 
 `expert-agents-expert` answers questions about this repo's design. The domain
 reviewers under `experts/` review target-repo PRs; they are not routed here.
