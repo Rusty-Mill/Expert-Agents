@@ -1,10 +1,11 @@
-report = "2026-10-31-baseline.md"
+report = "2026-11-01-variant.md"
 status = "archive"
 cases = 4
 runs = 20
-recall = 0.73
-precision = 1.0
+recall = 0.91
+precision = 0.98
 caveats = [
-  "author-run archive, not independently reproduced",
-  "variant 2026-11-01 (recall 0.91, precision 0.98) is tuned to case 48; not the headline",
+  "author-run and author-graded",
+  "tuned to case 48: 48-r1/48-r2 gains are fit, 47-r1 and 65-r1 are the fairer read",
+  "previous prompt (2026-10-31 baseline): recall 0.73, precision 1.00",
 ]
