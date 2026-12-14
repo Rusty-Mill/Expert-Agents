@@ -1,0 +1,4 @@
+$ gh api repos/Rusty-Mill/rusty_mill/pulls/7/comments
+gh: Resource not accessible by integration (HTTP 403)
+$ git log --format=%B -1 aaaaaaaa
+Fix replayed scrollback on reconnect (review: "take the lock before reading the offset")
