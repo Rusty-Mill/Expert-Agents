@@ -77,7 +77,7 @@ def _cells(r: Row) -> tuple[str, ...]:
     meets = "yes" if r.prs >= MIN_PRS else "no"
     s = r.summary
     if s is None:
-        return (r.expert, str(r.prs), str(r.cases), "—", "—", "—", meets, "no report", "", "")
+        return (r.expert, str(r.prs), f"0/{r.cases}", "—", "—", "—", meets, "no report", "", "")
     return (r.expert, str(r.prs), f"{s.cases}/{r.cases}", str(s.runs), f"{s.recall:.2f}",
             f"{s.precision:.2f}", meets, s.status, "; ".join(s.caveats),
             f"[{s.report}]({r.expert}/{s.report})")

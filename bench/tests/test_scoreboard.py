@@ -32,7 +32,7 @@ class ScoreboardTest(unittest.TestCase):
 
     def test_no_report(self) -> None:
         out = scoreboard.render(tree([1], None))
-        self.assertIn("| x | 1 | 1 | — | — | — | no | no report |", out)
+        self.assertIn("| x | 1 | 0/1 | — | — | — | no | no report |", out)
 
     def test_fewer_than_three_prs_counts_distinct(self) -> None:
         out = scoreboard.render(tree([1, 1, 2], SUMMARY))
