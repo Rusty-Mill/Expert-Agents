@@ -4,6 +4,8 @@
       Write bench/suites/<expert>/: the Eval-Kit suite and the prompt spec.
   python3 -m bench extract <expert> --out reports/<expert>/<date>-<variant>/
       Write each stored run's report and a graded-run skeleton for bench.scorer.
+  python3 -m bench scoreboard [--check]
+      Write reports/SCOREBOARD.md from bench/cases and reports/*/summary.toml.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ import tomllib
 from pathlib import Path
 
 from bench import extract as ex
-from bench import suite
+from bench import scoreboard, suite
 from bench.scorer.load import load_case
 from bench.scorer.model import BenchError, Case
 
@@ -54,6 +56,14 @@ def write_suite(args: argparse.Namespace) -> int:
         (out / name).write_text(text)
     print(f"wrote {out}/suite.toml and baseline.prompt.toml")
     return 0
+
+
+def write_scoreboard(args: argparse.Namespace) -> int:
+    """Generate reports/SCOREBOARD.md; with --check, exit 1 if the committed file is stale."""
+    if scoreboard.write(ROOT, args.check):
+        return 0
+    print("reports/SCOREBOARD.md is stale; run python3 -m bench scoreboard", file=sys.stderr)
+    return 1
 
 
 def generated(expert: str, model: str, domains: tuple[str, ...]) -> dict[str, str]:
@@ -175,6 +185,9 @@ def _parser() -> argparse.ArgumentParser:
     ext.add_argument("expert")
     ext.add_argument("--variant", default="baseline")
     ext.add_argument("--out", type=Path, required=True, help="reports/<expert>/<date>-<variant>/")
+    sb = sub.add_parser("scoreboard", help="one table of recall, precision and PR count per expert")
+    sb.set_defaults(command=write_scoreboard)
+    sb.add_argument("--check", action="store_true", help="exit 1 if the committed file is stale")
     return p
 
 

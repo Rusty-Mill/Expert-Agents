@@ -1,0 +1,10 @@
+report = "2026-10-30-baseline.md"
+status = "archive"
+cases = 3
+runs = 15
+recall = 0.7
+precision = 1.0
+caveats = [
+  "pre-isolation: runs shared one checkout",
+  "1165-r2 not graded",
+]
