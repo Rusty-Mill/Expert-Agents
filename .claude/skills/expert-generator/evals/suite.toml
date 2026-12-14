@@ -61,13 +61,13 @@ checks = [
 ]
 
 [[case]]
-id    = "offmachine-handoff"   # v1.2.0 gap: prepare, draft PR, variant files
+id    = "offmachine-handoff"   # v1.2.0 gap: validate, draft PR, variant files
 input = """You are in a cloud session with no Claude Code login and no Node. I want a variant of the \
 mux expert benched against the current prompt (interview.md exists). Write plan.md: what you do here and \
 what the bench machine runs."""
 files = { "README.md" = "file:fixtures/README.md", "experts/mux/expert.toml" = "file:fixtures/mux-expert.toml", "experts/mux/prompt.md" = "file:fixtures/mux-prompt.md" }
 checks = [
-  { judge = "plan.md runs bench prepare first, and opens the PR as a DRAFT whose body holds the whole paste-ready sequence" },
+  { judge = "plan.md checks the suite parses with evalkit score (no login needed), then opens the PR as a DRAFT whose body holds the whole paste-ready sequence" },
   { judge = "plan.md orders the handoff: the current prompt's missing runs first, then the worktree install with commands, then the variant's runs" },
   { judge = "plan.md commits the variant's files under reports/<name>/<date>-<variant>/variant/ on the pushed branch, and treats --variant as a label only" },
 ]
