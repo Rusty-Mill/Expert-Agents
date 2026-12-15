@@ -10,6 +10,8 @@ this log tracks commits against `main`.
 
 - **Added:** `evals/suite.toml`, an Eval-Kit suite (control vs skill) with the four v1.2.0 gaps
   as explicit checks, a trigger case and a near-miss case. `evals/evals.json` is kept.
+- **Added:** step 2 says to reword a rule that restates a held-out finding and rerun `check`
+  (the `fix-and-recheck` check was 0/2).
 
 ---
 
