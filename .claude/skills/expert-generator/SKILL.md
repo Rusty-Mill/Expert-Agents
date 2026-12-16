@@ -78,7 +78,8 @@ citing the review and its fix commit). Reuse existing cases under
 commits, or their findings' specifics, because a prompt that has seen the answer key
 scores recall it would not have on a new PR. That includes a finding restated as a
 general rule: `check` catches PR numbers and commits only, so reread the finished prompt
-against each `answer_key.toml` finding.
+against each `answer_key.toml` finding. If a rule restates one, reword it without the finding's
+specifics, then rerun `check` before benching.
 
 If the review threads cannot be read, cite the fix commit whose message quotes the
 review, mark the severity ungraded, and say so in the report.
