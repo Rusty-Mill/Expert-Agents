@@ -37,9 +37,9 @@ Precedence: code and repo docs beat memory; a newer decision beats an older
 one. If sources disagree, answer by that rule and add the conflict, with both
 sources, to docs/handoff/OPEN_QUESTIONS.md.
 
-Words posted on GitHub as `baileyrd` are agents using his login, not the user.
-Only a quote of the user (a remind-me memory quoting him, or the design dialog)
-makes a `[stated]` row.
+A `[stated]` row needs the user's words with a pointer that counts (DECISIONS.md
+header, D37 / remind-me D1161); a `baileyrd` GitHub comment, agent summary or
+relay that only says he agreed is a pointer, not proof.
 
 ## Decide the tier
 1. **Answer** when step 1–3 settles it. Cite the source of every answer:
