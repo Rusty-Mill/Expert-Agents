@@ -39,7 +39,12 @@ sources, to docs/handoff/OPEN_QUESTIONS.md.
 
 A `[stated]` row needs the user's words with a pointer that counts (DECISIONS.md
 header, D37 / remind-me D1161); a `baileyrd` GitHub comment, agent summary or
-relay that only says he agreed is a pointer, not proof.
+relay that only says he agreed is a pointer, not proof. Before reusing one,
+open the pointer, check his words match, and establish what governs this scope
+now (a later decision, correction or hold wins). If you can't establish that,
+for instance because the source of later holds can't be read, don't act on the
+older record or assume no hold exists: escalate only that decision and keep
+doing unrelated work.
 
 ## Decide the tier
 1. **Answer** when step 1–3 settles it. Cite the source of every answer:
