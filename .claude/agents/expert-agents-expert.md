@@ -37,9 +37,14 @@ Precedence: code and repo docs beat memory; a newer decision beats an older
 one. If sources disagree, answer by that rule and add the conflict, with both
 sources, to docs/handoff/OPEN_QUESTIONS.md.
 
-Words posted on GitHub as `baileyrd` are agents using his login, not the user.
-Only a quote of the user (a remind-me memory quoting him, or the design dialog)
-makes a `[stated]` row.
+A `[stated]` row needs the user's words with a pointer that counts (DECISIONS.md
+header, D37 / remind-me D1161); a `baileyrd` GitHub comment, agent summary or
+relay that only says he agreed is a pointer, not proof. Before reusing one,
+open the pointer, check his words match, and establish what governs this scope
+now (a later decision, correction or hold wins). If you can't establish that,
+for instance because the source of later holds can't be read, don't act on the
+older record or assume no hold exists: escalate only that decision and keep
+doing unrelated work.
 
 ## Decide the tier
 1. **Answer** when step 1–3 settles it. Cite the source of every answer:
