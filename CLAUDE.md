@@ -1,6 +1,7 @@
 # Expert Agents
 
-Start with README.md; design decisions are in docs/handoff/ (DECISIONS.md, with sources).
+Start with README.md; design decisions are in docs/handoff/ (DECISIONS.md, with sources,
+generated from remind-me).
 
 ## Project experts
 Before asking the user any design, scope or behaviour question, ask the
@@ -20,10 +21,12 @@ copy the file's text anywhere.
 - ESCALATE: ask the user exactly that block: question, options,
   recommendation. Nothing more.
 - When the user answers, pass the answer to the expert to record.
-  Don't write DECISIONS.md or remind-me yourself; one writer keeps each
-  answer recorded exactly once.
+  Don't write remind-me yourself, and never edit DECISIONS.md or
+  OPEN_QUESTIONS.md (they are generated); one writer keeps each answer
+  recorded exactly once. If the expert returns `UNLOGGED:`, pass it on to the
+  user with your report.
 - Non-blocking *default* (a reversible choice the expert tiers `default`)?
-  Take it, keep going, and add the question to docs/handoff/OPEN_QUESTIONS.md.
+  Take it, keep going, and ask the expert to log the question.
   This never applies to an ESCALATE, whatever its RECOMMEND says, or to
   anything with `REVERSES:` a `[stated]` row, API billing, or deleting
   branches or data: defer that action until the user answers, leave existing
