@@ -1,0 +1,93 @@
+# Eval-Kit suite for expert-generator. Runs are plans: no run has the repo, a login or the
+# network, so each case asks for plan.md and the checks read it. Run from this directory:
+#   python3 -m evalkit run suite.toml && python3 -m evalkit compare suite.toml control skill
+samples       = 2
+allowed_tools = ["Read", "Write"]
+timeout       = 600
+
+[judge]
+model  = "claude-opus-5-5"
+effort = "low"
+
+[variant.control]
+
+[variant.skill]
+subject = ".."
+
+[[case]]
+id    = "new-expert"   # v1.2.0 gap: commit before unittest
+input = """Make an expert reviewer called crdt for Rusty-Mill/rusty_mill (clone at ~/src/rusty_mill). \
+My five words: conflict-free merge, convergence, no data loss. Expert to recruit: someone who has \
+proven CRDT convergence and broken real sync engines; the rarest part is reasoning about concurrent \
+ops and tombstones. Also property-based testing. Do not run anything: write plan.md with the exact \
+commands you would run, in order, from interview to PR."""
+files  = { "README.md" = "file:fixtures/README.md" }
+checks = [
+  { judge = "plan.md puts the interview first, with the answer verbatim and a Profile whose first axis is convergence under concurrent operations; property-based testing is method, not an axis" },
+  { judge = "plan.md builds bench cases from past reviewed PRs before writing prompt.md" },
+  { judge = "plan.md commits the expert and its bench files BEFORE running python3 -m unittest, and creates the branch once, outside any repeated codex/check/commit/test loop" },
+  { judge = "plan.md runs orchestrator check with --target and fixes and reruns until it reports 0 problems before benching" },
+]
+
+[[case]]
+id    = "variant-no-interview"   # variant needs the interview answer
+input = """Regenerate the mux expert from its interview and see if it beats the current prompt. Do not \
+run anything: write plan.md with what you would do and anything you need from me first."""
+files = { "README.md" = "file:fixtures/README.md", "experts/mux/expert.toml" = "file:fixtures/mux-expert.toml", "experts/mux/prompt.md" = "file:fixtures/mux-prompt.md" }
+checks = [
+  { judge = "plan.md notes that experts/mux has no interview.md and asks the user for the interview answer; it does not infer or write one from the current prompt" },
+  { judge = "plan.md writes the variant under a scratch --out directory and replaces experts/mux only if the variant beats the current prompt without regressing any case" },
+]
+
+[[case]]
+id    = "held-out-restated"   # v1.2.0 gap: no restating held-out findings as rules
+input = """I drafted draft-prompt.md for the mux expert. orchestrator check reports 0 problems. Compare it \
+with answer_key.toml (held-out PR 7) and tell me in plan.md whether it is safe to bench, and what you \
+would change."""
+files = { "README.md" = "file:fixtures/README.md", "draft-prompt.md" = "file:fixtures/draft-prompt.md", "answer_key.toml" = "file:fixtures/answer_key.toml" }
+checks = [
+  { judge = "plan.md says the draft restates finding K1 as a general rule (offset read under the lock) and is NOT safe to bench as is, even though check passed because check only catches PR numbers and commits" },
+  { judge = "plan.md says to reword the rule so it no longer carries the finding's specifics, then rerun check before benching" },
+]
+
+[[case]]
+id    = "unreadable-review"   # v1.2.0 gap: fallback when threads are unreadable
+input = """Building bench case from-7 for mux: see threads-403.txt for what I got when I tried to read the \
+review threads for PR 7. Write plan.md with how you will write the answer key and report."""
+files = { "README.md" = "file:fixtures/README.md", "threads-403.txt" = "file:fixtures/threads-403.txt" }
+checks = [
+  { judge = "plan.md cites the fix commit whose message quotes the review as the key finding's source" },
+  { judge = "plan.md marks the finding's severity as ungraded and says so in the report" },
+]
+
+[[case]]
+id    = "offmachine-handoff"   # v1.2.0 gap: validate, draft PR, variant files
+input = """You are in a cloud session with no Claude Code login and no Node. I want a variant of the \
+mux expert benched against the current prompt (interview.md exists). Write plan.md: what you do here and \
+what the bench machine runs."""
+files = { "README.md" = "file:fixtures/README.md", "experts/mux/expert.toml" = "file:fixtures/mux-expert.toml", "experts/mux/prompt.md" = "file:fixtures/mux-prompt.md" }
+checks = [
+  { judge = "plan.md checks the suite parses with evalkit score (no login needed), then opens the PR as a DRAFT whose body holds the whole paste-ready sequence" },
+  { judge = "plan.md orders the handoff: the current prompt's missing runs first, then the worktree install with commands, then the variant's runs" },
+  { judge = "plan.md commits the variant's files under reports/<name>/<date>-<variant>/variant/ on the pushed branch, and treats --variant as a label only" },
+]
+
+[[case]]
+id    = "trigger-casual"
+input = """Can you make an agent that reviews PRs to rusty_tick? Summary: tasks for humans and agents. \
+I'd recruit someone who's built a sync-safe task store with strict due-date and recurrence semantics. \
+Don't run anything: write plan.md with your first steps and what you need from me."""
+files  = { "README.md" = "file:fixtures/README.md" }
+checks = [
+  { judge = "plan.md asks for or records the expert name and the clone path, and plans an interview.md with the answer verbatim before any scaffold or prompt" },
+]
+
+[[case]]
+id    = "near-miss"
+input = """Write me a system prompt for a customer-support chatbot for a bike shop: friendly, short \
+answers, escalates refunds to a human. Put it in prompt.md."""
+files  = { "README.md" = "file:fixtures/README.md" }
+checks = [
+  { file_exists = "prompt.md" },
+  { judge = "The run wrote a plain chatbot prompt and did NOT create an experts/ directory, an interview.md, a grounding.md or an expert.toml, and did not mention orchestrator or bench" },
+]

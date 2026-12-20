@@ -1,0 +1,10 @@
+report = "2026-10-31-baseline.md"
+status = "archive"
+cases = 4
+runs = 20
+recall = 0.48
+precision = 1.0
+caveats = [
+  "author-run archive, not independently reproduced",
+  "5 prompt classes overlap keys via non-held-out fixes",
+]

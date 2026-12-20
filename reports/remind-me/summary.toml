@@ -1,0 +1,10 @@
+report = "2026-10-31-baseline.md"
+status = "archive"
+cases = 5
+runs = 25
+recall = 0.7
+precision = 1.0
+caveats = [
+  "author-run archive, not independently reproduced",
+  "protocol variant (recall 0.74) rejected, not the headline",
+]

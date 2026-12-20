@@ -27,6 +27,19 @@ Pointers only. Open the listed docs at call time; they beat this pack.
 Owner: every PR is authored as baileyrd (agents push under that login); reviews are
 by DottiusMaximus (D9). Runner: [Eval-Kit](https://github.com/baileyrd/Eval-Kit) (D12).
 
+## Decision record
+Decisions and questions live in remind-me (project `expert-agents`). DECISIONS.md and
+OPEN_QUESTIONS.md are generated from it (`rusty-remind-me export`, rows in packs.tsv,
+seal checked in CI) and never hand-edited; QUESTIONS-legacy.md keeps the answered Q1–Q5.
+Git history keeps the hand-written DECISIONS.md before 2026-12-18.
+Implementer may revise [default] rows through `expert-agents-expert` (a new decision saying why).
+`[stated]` = Nano's own words or choice, quoted, with a pointer that counts (D37; remind-me D1161,
+mem_ab9bc02fb66f4bf7bca1788771fbcc59; rusty_mill CLAUDE.md "Nano's answers: record once, reuse"):
+a decision-card tap (tap record + his user id), his message in the Claude app or claude.ai (message id),
+his message copied by the server into a coordinator relay, or a Mill Board comment or approval under his
+own board identity. A `baileyrd` GitHub comment (shared login), an agent's summary, brief, card comment
+or memory, or a relay that only says he agreed is a pointer, not proof.
+
 ## Roles, in order
 Reviewer → tester → designer → builder → idea intake (D17). Write-side
 "developer" agents exist for six domains, each paired with its reviewer (D16).

@@ -14,3 +14,5 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest -v
+      - name: Generated decision and question files are unedited
+        run: bash .github/scripts/check_export_seals.sh Expert-Agents docs/handoff/packs.tsv

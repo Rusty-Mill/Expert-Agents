@@ -1,0 +1,10 @@
+report = "2026-10-30-baseline.md"
+status = "archive"
+cases = 1
+runs = 5
+recall = 0.6
+precision = 1.0
+caveats = [
+  "pre-isolation: runs shared one checkout",
+  "prompt cites its own case #1251 (leak inflates recall)",
+]

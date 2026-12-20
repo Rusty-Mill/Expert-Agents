@@ -1,0 +1,6 @@
+[[finding]]
+id = "K1"
+severity = "P1"
+text = "Reconnect replays the scrollback twice because the cursor offset is read before the lock is taken."
+review = "https://example.test/pr/7#r1"
+fix_commit = "aaaaaaaa"

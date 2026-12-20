@@ -1,0 +1,3 @@
+name = "mux"
+target_repo = "Rusty-Mill/rusty_mill"
+axes = ["terminal-state", "reconnect", "resize"]
