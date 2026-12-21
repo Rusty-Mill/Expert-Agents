@@ -6,6 +6,8 @@
       Write each stored run's report and a graded-run skeleton for bench.scorer.
   python3 -m bench scoreboard [--check]
       Write reports/SCOREBOARD.md from bench/cases and reports/*/summary.toml.
+  python3 -m bench triage
+      Write reports/<expert>/triage.md from the graded run files; precision recomputed.
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ import tomllib
 from pathlib import Path
 
 from bench import extract as ex
-from bench import scoreboard, suite
+from bench import scoreboard, suite, triage
 from bench.scorer.load import load_case
 from bench.scorer.model import BenchError, Case
 
@@ -64,6 +66,13 @@ def write_scoreboard(args: argparse.Namespace) -> int:
         return 0
     print("reports/SCOREBOARD.md is stale; run python3 -m bench scoreboard", file=sys.stderr)
     return 1
+
+
+def write_triage(args: argparse.Namespace) -> int:
+    """Generate reports/<expert>/triage.md for every expert with graded runs."""
+    for path in triage.write_all(ROOT / "reports"):
+        print(path)
+    return 0
 
 
 def generated(expert: str, model: str, domains: tuple[str, ...]) -> dict[str, str]:
@@ -188,6 +197,8 @@ def _parser() -> argparse.ArgumentParser:
     sb = sub.add_parser("scoreboard", help="one table of recall, precision and PR count per expert")
     sb.set_defaults(command=write_scoreboard)
     sb.add_argument("--check", action="store_true", help="exit 1 if the committed file is stale")
+    tr = sub.add_parser("triage", help="per-expert triage tables, precision recomputed")
+    tr.set_defaults(command=write_triage)
     return p
 
 
