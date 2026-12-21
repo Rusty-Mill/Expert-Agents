@@ -1,0 +1,22 @@
+# Source of truth for the pythrust tester. Target repos receive copies (see sync/).
+# A tester writes tests, never product code. It pairs with the read-only
+# experts/pythrust reviewer. Unmeasured: see README.md in this directory.
+# Excluded from the prompt: the cases and fixes of the reviewer's bench (PythRust PRs 47,
+# 48 and 65) and of the issues its baseline filed (#70-#73), as for developers/pythrust.
+name = "pythrust"
+version = 1
+kind = "tester"
+reviewer = "experts/pythrust"
+source = "Written from experts/pythrust (interview, grounding), testers/pythrust/interview.md and PythRust's review-fix commits"
+
+[[prompt]]
+file = "prompt.md"
+kind = "claude-subagent"
+target_repo = "baileyrd/PythRust"
+target_path = ".claude/agents/pythrust-tester.md"
+
+[[prompt]]
+file = "codex.md"
+kind = "codex"
+target_repo = "baileyrd/PythRust"
+target_path = "docs/agents/testers/pythrust-tester-codex.md"
