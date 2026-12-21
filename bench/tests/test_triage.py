@@ -1,6 +1,7 @@
+import tempfile
+import unittest
+from collections import Counter
 from pathlib import Path
-
-import pytest
 
 from bench import triage
 from bench.scorer.model import BenchError
@@ -37,25 +38,23 @@ reason = "ran it"
 '''
 
 
-def _expert(tmp_path: Path, text: str = RUN) -> Path:
-    d = tmp_path / "x" / "2026-01-01-baseline"
-    d.mkdir(parents=True)
-    (d / "1-r1-1.toml").write_text(text)
-    return tmp_path / "x"
+class TriageTest(unittest.TestCase):
+    def _expert(self, text: str = RUN) -> Path:
+        tmp = Path(tempfile.mkdtemp())
+        d = tmp / "x" / "2026-01-01-baseline"
+        d.mkdir(parents=True)
+        (d / "1-r1-1.toml").write_text(text)
+        return tmp / "x"
 
+    def test_precision_excludes_design_questions(self) -> None:
+        out = triage.render("x", triage.load_rows(self._expert()), 0.5)
+        self.assertIn("**0.667** (2 true, 1 false positive, 1 design excluded)", out)
+        self.assertIn("bad \\| pipe", out)
 
-def test_precision_excludes_design_questions(tmp_path: Path) -> None:
-    rows = triage.load_rows(_expert(tmp_path))
-    out = triage.render("x", rows, 0.5)
-    assert "**0.667** (2 true, 1 false positive, 1 design excluded)" in out
-    assert "bad \\| pipe" in out
+    def test_unverdicted_finding_is_refused(self) -> None:
+        d = self._expert(RUN + '\n[[finding]]\nid = "F5"\ntitle = "t"\n')
+        with self.assertRaises(BenchError):
+            triage.load_rows(d)
 
-
-def test_unverdicted_finding_is_refused(tmp_path: Path) -> None:
-    d = _expert(tmp_path, RUN + '\n[[finding]]\nid = "F5"\ntitle = "t"\n')
-    with pytest.raises(BenchError):
-        triage.load_rows(d)
-
-
-def test_precision_none_when_no_findings() -> None:
-    assert triage.precision(triage.Counter()) is None
+    def test_precision_none_when_no_findings(self) -> None:
+        self.assertIsNone(triage.precision(Counter()))
