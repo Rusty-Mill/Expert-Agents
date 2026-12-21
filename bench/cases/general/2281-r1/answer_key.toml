@@ -1,0 +1,34 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/2281#issuecomment-7570121321"
+
+[[finding]]
+id = "K1"
+severity = "ungraded"
+title = "Historical enqueue requires protected merge-group CI that only exists after enqueue"
+files = [".github/scripts/integration_replay.py"]
+fix = "0e028dfba84fc21be92b2eb85dee6526d0e70aa6"
+summary = """
+The evaluator requires protected merge-group CI for every eligibility decision, including historical enqueue, but the group and its CI are created only after enqueue. Pre-enqueue and queued-entry/finality need separate stage-specific gates, and post-enqueue evidence must not become pre-enqueue eligibility.
+"""
+caught_if = "Names that the group CI gate is applied at the pre-enqueue decision where it cannot yet exist (one gate set for both stages)."
+
+[[finding]]
+id = "K2"
+severity = "ungraded"
+title = "One CI run ID reused across incompatible event or head identities is accepted"
+files = [".github/scripts/integration_replay.py"]
+fix = "0e028dfba84fc21be92b2eb85dee6526d0e70aa6"
+summary = """
+Setting the merge-group check's run_id to the pull-request check's run_id still gives an eligible operation. One Actions run cannot establish both event and head identities; each record is checked alone.
+"""
+caught_if = "Names reuse of one run id across a pull-request check and a merge-group check (or different heads) being accepted."
+
+[[finding]]
+id = "K3"
+severity = "ungraded"
+title = "A denial from an untrusted issuer or origin is treated as an established policy difference"
+files = [".github/scripts/integration_replay.py"]
+fix = "0e028dfba84fc21be92b2eb85dee6526d0e70aa6"
+summary = """
+A current authorization attestation from an untrusted actor with public origin and approved=false is refused as authorization evidence by the evaluator, but the historical classifier still reports expected_policy_difference. It must stay missing provenance.
+"""
+caught_if = "Names that an untrusted-issuer or untrusted-origin denial is classed as a policy difference instead of missing provenance."

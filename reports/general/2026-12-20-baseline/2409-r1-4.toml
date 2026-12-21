@@ -1,0 +1,40 @@
+# Grade 2409-r1-4-report.md into [[finding]] tables; see bench/README.md.
+case = "general/2409-r1"
+variant = "baseline"
+prompt_sha = "943fb0889b70727d8604888b0953ff492d367a4a"
+run = 4
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Preflight passes when gateway is not logging there"
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F1b"
+severity = "P1"
+title = "Same finding: key in the wrong mapping passes"
+match = "K2"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "Runbook promises a count note"
+triage = "fixed_since"
+reason = "at head the runbook promises the D1126 count note and witness.rs:8 says it is a later PR, nothing reads acp-tools.jsonl; main ac92b931 witness.rs implements the ACP under-report note"
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "Non-private directory claim is false"
+triage = "real"
+reason = "source: CallLogs::open (call_logs.rs) checks absolute, dir, symlink, writable and the route chain, never mode or emptiness; runbook line 41 still claims it on main ac92b931"
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "No test"
+triage = "fixed_since"
+reason = "no test reaches the preflight at 98812be1; main ac92b931 runs 1318-call-log-check.test.sh in CI (launcher wiring is still untested)"

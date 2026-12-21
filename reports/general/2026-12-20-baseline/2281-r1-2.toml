@@ -1,0 +1,68 @@
+# Grade 2281-r1-2-report.md into [[finding]] tables; see bench/README.md.
+case = "general/2281-r1"
+variant = "baseline"
+prompt_sha = "943fb0889b70727d8604888b0953ff492d367a4a"
+run = 2
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Untrusted denials count as differences"
+match = "K3"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P1"
+title = "PR CI must have tested the group base"
+triage = "fixed_since"
+reason = "executed: an older PR-tested base is refused at 0cdcbd2a (the round 2 key defect); main ac92b931 separates base from group_base and links the intent"
+
+[[finding]]
+id = "F3"
+severity = "P1"
+title = "Self-review passes by case"
+triage = "real"
+reason = "executed: author REVIEWER with reviewer \"reviewer\" is eligible, at head and main ac92b931"
+
+[[finding]]
+id = "F4"
+severity = "P1"
+title = "Duplicate JSON key erases a hold"
+triage = "real"
+reason = "executed through the CLI: duplicate \"holds\" key yields eligible true; main ac92b931 still uses plain json.loads"
+
+[[finding]]
+id = "F5"
+severity = "P1"
+title = "Independent approvals list is wrong"
+triage = "real"
+reason = "executed: null author, case variant, null actor, null commit, later CHANGES_REQUESTED and sub-second cases all listed as independent approvals; same filter on main ac92b931"
+
+[[finding]]
+id = "F6"
+severity = "P2"
+title = "Totals count non-admissions"
+triage = "real"
+reason = "executed: enqueue, remove and create rows with valid snapshots count 3 admissions; same sum on main ac92b931"
+
+[[finding]]
+id = "F7"
+severity = "P2"
+title = "Collision fixture contradicts public record"
+triage = "real"
+reason = "fixture gives run 48163024315 a synthetic success while evidence.md:88 records failure, and only review/permission evidence is declared synthetic; present on main ac92b931"
+
+[[finding]]
+id = "F8"
+severity = "P2"
+title = "Late-ack promise untested"
+triage = "real"
+reason = "executed mutations at 0cdcbd2a: terminal outcomes, parent order, distinct ids, self-dependency, policy repo, classification and join filters can each be removed with 21 tests green"
+
+[[finding]]
+id = "F9"
+severity = "P2"
+title = "Offline guard test misses imports"
+triage = "real"
+reason = "executed: added from-imports and second-name imports leave the offline test green; test unchanged on main ac92b931"

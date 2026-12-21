@@ -1,0 +1,9 @@
+expert = "general"
+repo = "Rusty-Mill/rusty_mill"
+pr = 2409
+title = "toy run: optional --call-log witness"
+round = 2
+base = "86f509b8bb6c1030661521a1a8c5e81fbff58ef8"
+head = "86b9c264bd1d997b80a83f478453f7b74b367f71"
+# A re-review: the reviewer gets round 1's key findings as its prior findings.
+prior = "2409-r1"

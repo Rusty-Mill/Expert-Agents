@@ -1,11 +1,64 @@
 # The owner's general reviewer: the fallback when a PR touches no expert's domain.
-# It has no sections to ablate and no bench cases.
+# prompt.md is its Claude twin; codex.md stays the owner's text (not derived).
 name = "general"
 version = 1
 source = "Rusty-Mill/rusty_mill PR #1257 at 0f3a30def4d2d7e849cdae1aba5f602f85384287"
+
+[[prompt]]
+file = "prompt.md"
+kind = "claude-subagent"
+target_repo = "Rusty-Mill/rusty_mill"
+target_path = ".claude/agents/general-expert.md"
 
 [[prompt]]
 file = "codex.md"
 kind = "codex"
 target_repo = "Rusty-Mill/rusty_mill"
 target_path = "docs/agents/reviewers/general-reviewer-codex.md"
+
+# Sections by their "## " heading; "" is the text before the first heading.
+
+[[section]]
+heading = ""
+role = "persona"
+required = false
+
+[[section]]
+heading = "Authority"
+role = "authority"
+required = true
+
+[[section]]
+heading = "Pin the review"
+role = "pinning"
+required = true
+
+[[section]]
+heading = "What to read"
+role = "reading"
+required = false
+
+[[section]]
+heading = "Axes"
+role = "defect-classes"
+required = false
+
+[[section]]
+heading = "Steps"
+role = "steps"
+required = false
+
+[[section]]
+heading = "Findings"
+role = "findings"
+required = false
+
+[[section]]
+heading = "Checks"
+role = "checks"
+required = false
+
+[[section]]
+heading = "Return"
+role = "return"
+required = true

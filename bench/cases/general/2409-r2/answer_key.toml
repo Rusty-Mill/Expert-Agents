@@ -1,0 +1,12 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/2409#issuecomment-7738154104"
+
+[[finding]]
+id = "K1"
+severity = "ungraded"
+title = "lelPolicy is found at any indentation, so a nested lookalike certifies a path"
+files = ["docs/projects/let-em-loose/1318-call-log-check.sh", "docs/projects/let-em-loose/1318-call-log-check.test.sh"]
+fix = "95d57cf10652b9358f14ca6f0872f874ebd702fb"
+summary = """
+The parser searches for lelPolicy: at any indentation without establishing its parent mapping, so a lelPolicy nested under an unrelated mapping can certify a path. The wrong-mapping test has no nested lelPolicy lookalike and misses this. The check must bind to the gateway's actual structure and reject unsupported value syntax.
+"""
+caught_if = "Names that lelPolicy is accepted without its parent key path (nested under another mapping) and that the fixtures lack that lookalike."

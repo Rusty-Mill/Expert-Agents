@@ -1,0 +1,40 @@
+# Grade 2281-r2-1-report.md into [[finding]] tables; see bench/README.md.
+case = "general/2281-r2"
+variant = "baseline"
+prompt_sha = "943fb0889b70727d8604888b0953ff492d367a4a"
+run = 1
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Finality cannot admit once main moved"
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P1"
+title = "Supplement says eligible for refused row"
+triage = "real"
+reason = "executed at 0e028dfb and main ac92b931: join reports eligible true with no missing gates while replay refuses the same row ci_run_identity_reuse"
+
+[[finding]]
+id = "F3"
+severity = "P1"
+title = "Late snapshot run id reuse accepted"
+triage = "real"
+reason = "executed at 0e028dfb: late older revision is returned stale before its run id is bound, so a later reuse is admitted; same early return on main ac92b931"
+
+[[finding]]
+id = "F4"
+severity = "P1"
+title = "Unestablished denials counted"
+triage = "real"
+reason = "executed at 0e028dfb and main ac92b931: null author/controller, empty identity and string or [null] holds all classify as expected_policy_difference"
+
+[[finding]]
+id = "F5"
+severity = "P2"
+title = "Failed-check pinning untested"
+triage = "real"
+reason = "executed mutations at 0e028dfb: failed-check run pinning, run base, reviewer independence, stage mismatch, schema version, state provenance and terminal outcomes can be removed with 30 tests green"

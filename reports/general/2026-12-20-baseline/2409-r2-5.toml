@@ -1,0 +1,33 @@
+# Grade 2409-r2-5-report.md into [[finding]] tables; see bench/README.md.
+case = "general/2409-r2"
+variant = "baseline"
+prompt_sha = "943fb0889b70727d8604888b0953ff492d367a4a"
+run = 5
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Comment path accepted and blocks miscounted"
+triage = "fixed_since"
+reason = "executed toy_call_log_ok at 86b9c264: comment-only and comment-after-other-value lines both pass; refused on main ac92b931"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "Fixtures do not protect scoping guards"
+triage = "real"
+reason = "executed guard removal at 86b9c264 (blocks, end-of-block, !bad, both absolute checks, unquoted): suite stays green; blocks and absolute-path mutants also survive on main ac92b931"
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "Runbook misstates gateway enforcement"
+triage = "real"
+reason = "source: CallLogs::open (call_logs.rs) checks absolute, dir, symlink, writable and the route chain, never mode or emptiness; runbook line 41 still claims it on main ac92b931"
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "Nothing tests the TOY_CALL_LOG wiring"
+triage = "real"
+reason = "no test mentions CLARGS or runs the launcher block, at head or main ac92b931"

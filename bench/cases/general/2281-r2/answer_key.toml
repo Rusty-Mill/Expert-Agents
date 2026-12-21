@@ -1,0 +1,12 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/2281#issuecomment-7570541366"
+
+[[finding]]
+id = "K1"
+severity = "ungraded"
+title = "Finality uses one base for the PR's tested base, the protected group's first parent and the inferred enqueue intent"
+files = [".github/scripts/integration_replay.py"]
+fix = "b1522eeb96a27995e49da522f359a0310f1c70c5"
+summary = """
+An ordinary stacked queue can advance the protected group's first parent without changing the source head. The CI-tested pre-enqueue base and the group's actual first parent must stay separate, with an attributable link from finality back to the original enqueue intent; the earlier tested base must not be replaced and no owner evidence invented.
+"""
+caught_if = "Names that the tested base and the protected group's first parent are conflated in finality (or in the intent key), so a stacked queue with an advanced first parent is mishandled."

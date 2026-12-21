@@ -1,0 +1,7 @@
+expert = "general"
+repo = "Rusty-Mill/rusty_mill"
+pr = 2275
+title = "Wheelhouse: generate DECISIONS.md and QUESTIONS.md from remind-me (#1712 pilot)"
+round = 1
+base = "0ea8b3f8e04e81115679185decc34a0d4c54c2b7"
+head = "029d2bfaa53df12ad1c86d782375bb7e32889e1c"
