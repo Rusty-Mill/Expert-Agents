@@ -1,0 +1,19 @@
+# Grade 2413-r1-4-report.md into [[finding]] tables; see bench/README.md.
+case = "general/2413-r1"
+variant = "baseline"
+prompt_sha = "943fb0889b70727d8604888b0953ff492d367a4a"
+run = 4
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "required_job_keys truncates the list"
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "New refusals have no test"
+triage = "real"
+reason = "executed mutations at 3dd9812a: run-success, late-work, executed-success, coverage, identical-checkout and two-parent guards can be removed with tests green; same on main ac92b931 (only duplicate keys is now guarded)"

@@ -1,0 +1,40 @@
+# Grade 2275-r1-2-report.md into [[finding]] tables; see bench/README.md.
+case = "general/2275-r1"
+variant = "baseline"
+prompt_sha = "943fb0889b70727d8604888b0953ff492d367a4a"
+run = 2
+
+[[finding]]
+id = "F1"
+severity = "P0"
+title = "Seal gate passes when it checked nothing"
+match = "K3"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P1"
+title = "Merge deletes an owner decision"
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "Seal line edits undetected"
+triage = "real"
+reason = "executed: text appended after the seal hash passes check_export_seals.sh, at head and main ac92b931"
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "Gate has no tests"
+triage = "real"
+reason = "no test references check_export_seals.sh at head or main ac92b931"
+
+[[finding]]
+id = "F5"
+severity = "P2"
+title = "Points to a removed section"
+triage = "real"
+reason = "source: PORTFOLIO-TAB.md cites a QUESTIONS.md section that the export does not have (one heading only), at head and main ac92b931"

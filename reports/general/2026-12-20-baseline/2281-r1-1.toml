@@ -1,0 +1,68 @@
+# Grade 2281-r1-1-report.md into [[finding]] tables; see bench/README.md.
+case = "general/2281-r1"
+variant = "baseline"
+prompt_sha = "943fb0889b70727d8604888b0953ff492d367a4a"
+run = 1
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Untrusted denials reported as policy differences"
+match = "K3"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P1"
+title = "One CI run satisfies both gates"
+match = "K2"
+quality = "caught"
+
+[[finding]]
+id = "F3"
+severity = "P1"
+title = "Self-review bypass by login case"
+triage = "real"
+reason = "executed: author REVIEWER with reviewer \"reviewer\" is eligible, at head and main ac92b931"
+
+[[finding]]
+id = "F4"
+severity = "P1"
+title = "Contradictory dependency evidence admitted"
+triage = "real"
+reason = "executed: one dependency PR listed with two merged heads is admitted, at head and main ac92b931"
+
+[[finding]]
+id = "F5"
+severity = "P2"
+title = "Non-independent reviews listed"
+triage = "real"
+reason = "executed: null author, case variant, null actor, null commit, later CHANGES_REQUESTED and sub-second cases all listed as independent approvals; same filter on main ac92b931"
+
+[[finding]]
+id = "F6"
+severity = "P2"
+title = "Join overwrites scoped authorization"
+triage = "real"
+reason = "executed: authorization with approved=null is replaced by unbound_owner_observation, at head; same code on main ac92b931"
+
+[[finding]]
+id = "F7"
+severity = "P2"
+title = "Non-replay database accepted"
+triage = "real"
+reason = "executed: a view-only database is accepted and written, at head; the check still selects type=table on main ac92b931"
+
+[[finding]]
+id = "F8"
+severity = "P2"
+title = "No-network test does not test that"
+triage = "real"
+reason = "executed: added from-imports and second-name imports leave the offline test green; test unchanged on main ac92b931"
+
+[[finding]]
+id = "F9"
+severity = "P2"
+title = "Refusals have no guarding test"
+triage = "real"
+reason = "executed mutations at 0cdcbd2a: terminal outcomes, parent order, distinct ids, self-dependency, policy repo, classification and join filters can each be removed with 21 tests green"
