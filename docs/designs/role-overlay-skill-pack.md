@@ -1,8 +1,9 @@
 # Map expert prompt sections onto role / overlay / skill pack
 
 Card #1346 (M7, parent #1217). Draft. Answers from let-em-loose-expert, 2026-12-21 (sources below).
-Open: Q1046 (source of truth for Factory knowledge/standards). Until Nano answers, this doc
-builds nothing in Factory and adds no lens to `lens.json`.
+Decided: Q1046 answered by Nano 2026-12-21 (D1210): split. Roles and bench prompts are authored in
+Expert-Agents; knowledge and standards are authored in Factory. No generated Factory export, no lens
+added to `lens.json`. Open: how compose-back gets Factory text (see Compose-back).
 
 ## What orch can load (settled)
 
@@ -71,22 +72,24 @@ single prompt: frontmatter, then role, knowledge, standards and overlay parts in
 `## ` heading order recorded by `[[section]]` order. Contract: output is byte-identical to the
 current `prompt.md`/`codex.md` for every expert before the split lands (a test per expert).
 Bench, Eval-Kit and Codex dispatch read the composed file only, so scores stay comparable.
+Under D1210 the knowledge and standards text lives in Factory, so compose-back needs a pinned Factory
+checkout (commit recorded in `expert.toml` `[pack] factory_ref`). Whether that replaces the in-repo
+`knowledge/` and `standards/` dirs is a follow-up question for expert-agents-expert, not decided here.
 Until compose-back is byte-identical, `prompt.md` and `codex.md` remain checked in.
 
 ## Sync (#1293)
 
 - Subagent and Codex copies: sync the composed output, as today (`target_path` unchanged).
 - Overlay: synced to the target repo's `.factory/overlay.md` as a copy; edits come back here as variants.
-- Factory knowledge/standards: by Q1046. (a) Factory is the source and Expert-Agents composes from it;
-  (b) Expert-Agents is source and exports generated files into Factory; (c) split: role and bench
-  prompts here, knowledge and standards authored in Factory. Recommended: c (matches D207, D19,
-  no orch change). Under (b) D207 may be reversed.
+- Factory knowledge/standards: authored in Factory (D1210, option c; D207). Expert-Agents does not
+  export them. Layout above therefore holds `knowledge/` and `standards/` here only as a pinned copy
+  for compose-back, or not at all (see below).
 
 ## Steps (one PR each)
 
 1. `compose` + per-expert byte-identity tests (no content moved). 2. `[pack]`/`part` manifest keys and
 `check` support. 3. Split one expert (rusty-tokio) and bench: scores must not move. 4. Other experts.
-5. Factory export, only after Q1046.
+5. Factory PRs for knowledge, standards and `domains.json` entries (authored in Factory, D1210).
 
 ## Sources
 
