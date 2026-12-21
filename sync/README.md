@@ -13,4 +13,14 @@ frontmatter `hooks`). Sync that file with the prompts to
 `.claude/hooks/expert-readonly-guard.py` in the target repo; a prompt synced without it
 fails every Bash call, which is the safe direction.
 
-A sync script waits until there is more than one target repo.
+## The script
+
+    python3 -m sync <expert> --target <checkout> [--developer] [--allow-caveat] [--check]
+
+Copies the expert's `prompt.md` and `codex.md` to their `target_path`s and `guard/readonly.py`
+to `.claude/hooks/expert-readonly-guard.py`, then prints the PR body (commit, report link,
+recall/precision, "a copy is never edited here"). `--developer` syncs `developers/<name>` and
+its paired reviewer together. It refuses an expert with no graded report, one whose report
+carries caveats unless `--allow-caveat` (named in the PR body), and files with uncommitted
+changes. `--check` copies nothing and exits 1 on drift. It never runs git in the target:
+a person or agent branches, commits and opens the PR there under that repo's rules.
