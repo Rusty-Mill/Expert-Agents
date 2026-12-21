@@ -2,6 +2,11 @@
 name = "mill-board"
 version = 1
 source = "Orchestrator draft frozen1 (prompt.md sha1 ff9e7f3d), not yet in any target repo"
+paths = [
+  "crates/apps/rusty_mill_board/**",
+  "crates/apps/rusty_tick/**",
+  "docs/adr/0012-one-task-store.md",
+]
 
 [[prompt]]
 file = "prompt.md"

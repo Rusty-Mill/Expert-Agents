@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from bench.prompt import sections
 from bench.scorer.model import Case
 
+from .route import routes
 from .template import FRONTMATTER_TAIL, PLACEHOLDERS, TODO
 
 _REQUIRED = ("Authority", "Pin the review", "Return")
@@ -54,6 +55,10 @@ def _manifest(e: Expert) -> list[str]:
     kinds = sorted(p.get("kind", "") for p in e.manifest.get("prompt", []))
     if kinds != ["claude-subagent", "codex"]:
         out.append(f"expert.toml declares prompts {kinds}; want one claude-subagent and one codex")
+    try:
+        routes([e.manifest])
+    except ValueError as err:
+        out.append(str(err))
     return out
 
 

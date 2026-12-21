@@ -2,6 +2,10 @@
 name = "mux"
 version = 1
 source = "Rusty-Mill/rusty_mill PR #1257 at 0f3a30def4d2d7e849cdae1aba5f602f85384287"
+paths = [
+  "crates/apps/rusty_mux/**",
+  "docs/projects/mux/**",
+]
 
 [[prompt]]
 file = "prompt.md"

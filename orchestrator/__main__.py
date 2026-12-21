@@ -6,6 +6,8 @@
       List the commits that answered reviews under <path>, held-out cases removed.
   python -m orchestrator codex <expert-dir>
       Rewrite codex.md from the finished prompt.md.
+  python -m orchestrator route <owner/repo> (<file>... | --pr N)
+      Print the reviewers whose expert.toml `paths` match the changed files, one per line.
   python -m orchestrator check <expert-dir> [--cases DIR] [--target <clone>]
       Refuse an expert with TODOs, mismatched sections or a leaked answer-key PR.
 """
@@ -13,6 +15,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -22,6 +26,7 @@ from bench.scorer.model import BenchError, Case
 
 from . import check as checks
 from . import mine as mining
+from . import route as routing
 from . import template
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -69,6 +74,32 @@ def mine(args: argparse.Namespace) -> int:
     held = mining.held_out(args.target, cases)
     print(mining.grounding_md(mining.review_fixes(args.target, paths), held, paths), end="")
     return 0
+
+
+def route(args: argparse.Namespace) -> int:
+    """Print the reviewers for a PR's (or the named) changed files."""
+    if bool(args.files) == bool(args.pr):
+        raise ValueError("name changed files, or --pr N, not both and not neither")
+    files = args.files or pr_files(args.repo, args.pr)
+    table = routing.routes([_toml(d / "expert.toml") for d in sorted(EXPERTS.iterdir()) if d.is_dir()])
+    for name in routing.reviewers(table, args.repo, files):
+        print(name)
+    return 0
+
+
+def pr_files(repo: str, pr: int) -> list[str]:
+    """Changed file names of a PR, paged by hand: `--paginate` can stop after one page."""
+    files: list[str] = []
+    for page in range(1, 31):
+        url = f"repos/{repo}/pulls/{pr}/files?per_page=100&page={page}"
+        done = subprocess.run(["gh", "api", url], capture_output=True, text=True, check=False)
+        if done.returncode:
+            raise ValueError(f"gh api {url} failed: {done.stderr.strip()}")
+        batch = [f["filename"] for f in json.loads(done.stdout)]
+        files += batch
+        if len(batch) < 100:
+            return files
+    raise ValueError(f"{repo}#{pr} lists more than 3000 files; name them instead")
 
 
 def check(args: argparse.Namespace) -> int:
@@ -126,6 +157,11 @@ def _parser() -> argparse.ArgumentParser:
     x = sub.add_parser("codex", help="derive codex.md from prompt.md")
     x.set_defaults(command=codex)
     x.add_argument("expert", type=Path, help="experts/<name>, or a variant directory")
+    r = sub.add_parser("route", help="the reviewers that apply to changed files")
+    r.set_defaults(command=route)
+    r.add_argument("repo", help="OWNER/REPO the change is in")
+    r.add_argument("files", nargs="*", help="changed paths, relative to the repo root")
+    r.add_argument("--pr", type=int, help="read the changed files from this PR with gh")
     c = sub.add_parser("check", help="refuse an expert that is not ready to bench")
     c.set_defaults(command=check)
     c.add_argument("expert", type=Path, help="experts/<name>, or a variant directory")
