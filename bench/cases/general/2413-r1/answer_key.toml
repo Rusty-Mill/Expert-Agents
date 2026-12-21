@@ -1,0 +1,13 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/2413#discussion_r4932930565"
+# Finding is from the Codex review the owner requested at this exact head.
+
+[[finding]]
+id = "K1"
+severity = "P2"
+title = "Gate dependency list is parsed partially: a later quoted or commented entry silently truncates the list"
+files = [".github/scripts/ci_plan.py"]
+fix = "cf5b43bb45d6490bd65fb7b73b7349b039434f1f"
+summary = """
+When a dependency after a plain entry is quoted or has an inline comment, the regex accepts only the preceding prefix. A needs list with - plan then - \"test\" returns ["plan"] instead of raising required_job_keys_unavailable, and the verifier compares coverage against that truncated list.
+"""
+caught_if = "Names that a needs list with a quoted or commented later entry is silently truncated rather than rejected."

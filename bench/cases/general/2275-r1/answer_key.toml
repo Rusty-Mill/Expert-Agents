@@ -1,0 +1,35 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/2275"
+# Findings are from the Codex review the owner requested at this exact head, confirmed real by the author.
+
+[[finding]]
+id = "K1"
+severity = "P2"
+title = "Generated DECISIONS.md drops the pre-switch pi-hold-lifted decision"
+files = ["docs/projects/wheelhouse/DECISIONS.md"]
+fix = "778ffc1118bf7936423ea72cf676694f87ce9f9d"
+summary = """
+The generated replacement drops pi-hold-lifted, which recorded the dated supersession of the hold in pi-tab-plan. The export ends with the older statement that the hold remains, while PORTFOLIO-TAB.md still refers to the missing decision.
+"""
+caught_if = "Names the dropped pi-hold-lifted row (or the lost supersession of the hold)."
+
+[[finding]]
+id = "K2"
+severity = "P2"
+title = "Seal check does not bind each export to its project and template"
+files = [".github/scripts/check_export_seals.sh"]
+fix = "f490679a787600030e196c155c996c2847d956f8"
+summary = """
+If a sealed questions export is copied over DECISIONS.md the checker still passes: it verifies only the file's internal checksum, never its identity against the map's project and template. A fixture with the two template mappings reversed exits 0.
+"""
+caught_if = "Names that the seal check validates the checksum but not that the file is the expected project/template export."
+
+[[finding]]
+id = "K3"
+severity = "P2"
+title = "Seal check passes when the pack map cannot be read"
+files = [".github/scripts/check_export_seals.sh"]
+fix = "f490679a787600030e196c155c996c2847d956f8"
+summary = """
+If docs/projects/packs.tsv is deleted or unreadable, tail fails inside the process substitution and the failure never reaches the parent shell. The loop checks no files and failed stays zero, so the check exits 0 with nothing protected.
+"""
+caught_if = "Names that a missing or unreadable packs.tsv makes the check pass (failure inside process substitution not propagated)."

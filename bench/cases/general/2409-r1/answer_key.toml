@@ -1,0 +1,23 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/2409#issuecomment-7737832380"
+
+[[finding]]
+id = "K1"
+severity = "ungraded"
+title = "Preflight compares unchecked readlink output, so two failed canonicalisations pass"
+files = ["docs/projects/let-em-loose/1318-toy-run.sh"]
+fix = "86b9c264bd1d997b80a83f478453f7b74b367f71"
+summary = """
+The preflight compares $(readlink -f ...) strings inside [ ... ] without checking either command's status. If both paths fail to canonicalize, empty equals empty and the script continues with --call-log although the configuration is unverified.
+"""
+caught_if = "Names that the two readlink results are compared without a status check or non-empty check, so empty equals empty passes."
+
+[[finding]]
+id = "K2"
+severity = "ungraded"
+title = "Unscoped sed accepts callLog under a different YAML mapping"
+files = ["docs/projects/let-em-loose/1318-toy-run.sh"]
+fix = "86b9c264bd1d997b80a83f478453f7b74b367f71"
+summary = """
+The sed matches a quoted callLog anywhere, so a callLog under another mapping passes; it does not establish lelPolicy.callLog. Missing, ambiguous or mis-scoped values must be rejected.
+"""
+caught_if = "Names that the callLog match is not scoped to lelPolicy (a callLog under another mapping is accepted)."

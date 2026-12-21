@@ -1,0 +1,7 @@
+expert = "general"
+repo = "Rusty-Mill/rusty_mill"
+pr = 2413
+title = "P2: add inert tested-checkout provenance contract (#1822)"
+round = 1
+base = "3e7ebcbc4dbcde9382d745f93d8c1e70ad37a5c2"
+head = "3dd9812a33a27d2bb12efcaeddc0564baf03c2b3"
