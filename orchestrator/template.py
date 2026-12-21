@@ -155,7 +155,8 @@ def manifest(name: str, target_repo: str, axes: int, source: str) -> str:
     """`expert.toml` declaring both prompts and every section."""
     lines = [
         f"# Source of truth for the {name} reviewer. Target repos receive copies (see sync/).",
-        f'name = "{name}"', "version = 1", f'source = "{source}"', "",
+        f'name = "{name}"', "version = 1", f'source = "{source}"',
+        "# Globs in the target repo this expert reviews; `route` reads them.", f'paths = []  # {TODO}', "",
         "[[prompt]]", 'file = "prompt.md"', 'kind = "claude-subagent"',
         f'target_repo = "{target_repo}"', f'target_path = ".claude/agents/{name}-expert.md"', "",
         "[[prompt]]", 'file = "codex.md"', 'kind = "codex"', f'target_repo = "{target_repo}"',

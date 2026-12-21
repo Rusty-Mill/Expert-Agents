@@ -14,16 +14,14 @@ repository policy (`docs/agents/review-router.md`), so invoke Codex locally with
 
 1. **Resolve the SHAs.** Read the PR's current base SHA and head SHA from GitHub.
    Fetch the head (`git fetch origin pull/<NUMBER>/head`) and confirm it matches.
-2. **Route by changed files** (`git diff --name-only <BASE_SHA> <HEAD_SHA>`):
-   - `crates/libs/ui/rusty_conhost/**`, or `condrv` in
-     `crates/platform/rustils/crates/platform-windows/` (`src/condrv*`,
-     `src/sys/condrv.rs`, `tests/condrv.rs`) → the conhost reviewer.
-   - `crates/apps/rusty_mux/**` or `docs/projects/mux/**` → the mux reviewer.
-   - `crates/apps/rusty_mill_board/**`, `crates/apps/rusty_tick/**` or
-     `docs/adr/0012-one-task-store.md` → the Mill Board reviewer.
+2. **Route by changed files.** The reviewers come from each expert's `paths` in
+   `experts/*/expert.toml`, not from a list kept here:
+   `python3 -m orchestrator route <OWNER/REPOSITORY> --pr <NUMBER>` (or name the files from
+   `git diff --name-only <BASE_SHA> <HEAD_SHA>`). It prints every matching reviewer, one per
+   line, and `general` when a file matches nobody.
    - More than one → run each, as separate reviews.
-   - Neither → the general reviewer prompt (`general-reviewer-codex.md`), which has
-     no prior-findings slot; pass prior findings to it as a note after the prompt.
+   - `general` → its prompt (`general-reviewer-codex.md`) has no prior-findings slot; pass
+     prior findings to it as a note after the prompt.
    The chosen reviewer reviews the whole diff, including files outside its domain.
 3. **Invoke Codex.** Fill `<OWNER/REPOSITORY>`, `<NUMBER>`, `<BASE_SHA>` and
    `<HEAD_SHA>` in the reviewer prompt, plus `<PRIOR_FINDINGS>` on a re-review (step 6).

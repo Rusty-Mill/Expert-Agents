@@ -2,6 +2,7 @@
 name = "conhost"
 version = 1
 source = "orchestrator worked example: interview.md, grounded on rusty_mill main at ebb92e28 with conhost PR 1246 held out"
+paths = ["crates/libs/ui/rusty_conhost/**"]
 
 [[prompt]]
 file = "prompt.md"

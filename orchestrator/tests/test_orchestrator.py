@@ -32,7 +32,7 @@ def skeleton(name: str = "x", axes: int = 3) -> check.Expert:
 
 def filled(name: str = "x", axes: int = 3) -> check.Expert:
     e = skeleton(name, axes)
-    return check.Expert(name, e.manifest, e.subagent.replace(template.TODO, "Filled"),
+    return check.Expert(name, {**e.manifest, "paths": ["src/**"]}, e.subagent.replace(template.TODO, "Filled"),
                         e.codex.replace(template.TODO, "Filled"))
 
 
@@ -81,7 +81,8 @@ class CodexTest(unittest.TestCase):
 class CheckTest(unittest.TestCase):
     def test_a_skeleton_is_refused_for_its_todos(self) -> None:
         found = check.problems(skeleton(), [])
-        self.assertEqual(found, [f"prompt.md still has {template.TODO} markers",
+        self.assertEqual(found, ["x: needs `paths`, or `fallback = true`",
+                                 f"prompt.md still has {template.TODO} markers",
                                  f"codex.md still has {template.TODO} markers"])
 
     def test_a_filled_skeleton_passes(self) -> None:

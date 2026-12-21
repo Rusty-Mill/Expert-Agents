@@ -38,7 +38,7 @@ bench/suites/        Eval-Kit suites generated from the cases (python3 -m bench 
 bench/scorer/        recall, precision and severity agreement against the key
 reports/<expert>/    committed results, <date>-<variant>.md, graded runs beside them
 reports/SCOREBOARD.md  one table of PRs, recall and precision per expert (python3 -m bench scoreboard)
-orchestrator/        generates a new expert from an interview answer (skill: .claude/skills/expert-generator)
+orchestrator/        generates a new expert from an interview answer (skill: .claude/skills/expert-generator); `route` lists the reviewers for changed files from each expert.toml `paths`
 sync/                how approved prompts reach target repos
 docs/                Codex dispatch procedure
 ```

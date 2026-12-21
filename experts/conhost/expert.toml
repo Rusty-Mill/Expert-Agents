@@ -2,6 +2,12 @@
 name = "conhost"
 version = 1
 source = "Rusty-Mill/rusty_mill PR #1257 at 0f3a30def4d2d7e849cdae1aba5f602f85384287"
+paths = [
+  "crates/libs/ui/rusty_conhost/**",
+  "crates/platform/rustils/crates/platform-windows/src/condrv*",
+  "crates/platform/rustils/crates/platform-windows/src/sys/condrv.rs",
+  "crates/platform/rustils/crates/platform-windows/tests/condrv.rs",
+]
 
 [[prompt]]
 file = "prompt.md"
