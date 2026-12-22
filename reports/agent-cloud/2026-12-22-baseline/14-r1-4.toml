@@ -38,10 +38,3 @@ severity = "P2"
 title = "Job snapshots a crash leaves behind are cleaned only by purge"
 triage = "design_question"
 reason = "ADR-019 at head: 'a purge deletes any a crash left behind' documents this as intended; sub-claims (stale-snapshot reuse after a crash, destroy race) were not separately verified"
-
-[[finding]]
-id = "F6"
-severity = "P3"
-title = "Validation gap: children of an orphaned directory may be reported under a temporary-name path (unproven)"
-match = "K1"
-quality = "partial"
