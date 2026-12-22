@@ -9,6 +9,7 @@ python3 -m orchestrator new <name> --target-repo OWNER/REPO --axes N   # skeleto
 python3 -m orchestrator mine --target <clone> --cases bench/cases/<name> -- <paths>
 python3 -m orchestrator codex experts/<name>    # codex.md from prompt.md
 python3 -m orchestrator check experts/<name> --target <clone>   # TODOs, sections, leaks
+python3 -m orchestrator review OWNER/REPO#N --model M   # live PR: pinned head, ledger, comment text
 ```
 
 [examples/conhost/](examples/conhost/) is a worked example: the conhost reviewer
