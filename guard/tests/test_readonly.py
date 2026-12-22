@@ -4,6 +4,8 @@ import unittest
 from guard.readonly import main, verdict
 
 ALLOWED = [
+    "if git diff --quiet; then echo clean; fi",
+    "for f in a b; do git log -1 $f; done",
     "git fetch origin pull/7/head",
     "git -C /tmp/terminal log -L 10,20:src/host/VtIo.cpp",
     "git diff a..b -- crates/apps/rusty_mux",
@@ -31,6 +33,11 @@ ALLOWED = [
 ]
 
 BLOCKED = [
+    ("if gh pr merge 123; then echo merged; fi", "gh pr merge"),
+    ("while ! git push origin x; do sleep 1; done", "git push"),
+    ("for n in 1 2; do gh pr comment $n; done", "gh pr comment"),
+    ("{ git push origin x; }", "git push"),
+    ("true && if git push; then :; fi", "git push"),
     ("git push origin HEAD", "git push"),
     ("git -C /src/r push --force", "git push"),
     ("cd x && git push", "git push"),
@@ -105,6 +112,27 @@ class VerdictTest(unittest.TestCase):
             reason = verdict(command)
             self.assertIsNotNone(reason, command)
             self.assertIn(why, reason, command)
+
+
+class FailClosedTest(unittest.TestCase):
+    def test_deep_nesting_is_blocked(self) -> None:
+        self.assertIn("nested", verdict("eval " * 12 + "echo ok") or "")
+        self.assertIn("nested", verdict('sh -c "' + "eval " * 12 + 'echo ok"') or "")
+
+    def test_oversized_command_is_blocked(self) -> None:
+        self.assertIn("longer", verdict("echo " + "a" * 30_000) or "")
+
+    def test_incomplete_syntax_is_blocked(self) -> None:
+        for command in ["echo 'open", 'echo "open', "sh -c", "bash -c 'echo \"open'"]:
+            self.assertIsNotNone(verdict(command), command)
+
+    def test_unexpected_error_exits_2(self) -> None:
+        from unittest import mock
+
+        with mock.patch("guard.readonly.verdict", side_effect=RecursionError):
+            status, message = main(json.dumps({"tool_input": {"command": "ls"}}))
+        self.assertEqual(status, 2)
+        self.assertIn("internal error", message)
 
 
 class HookTest(unittest.TestCase):
