@@ -26,8 +26,8 @@ Each class names the commits that back it. Merged near-duplicates; feature commi
 3. **Time as text.** Expiry and due dates compared as strings, fixtures that decay with
    the calendar: `a1e2461e6e`, `7b1d18a57d`, `5df5589f1d`, `a068a11ab5`.
 
-**Durable replication**
-4. **The wire differs from the row.** A hand-kept column list, a type the receiver cannot
+**Durable storage** (was "Durable replication"; the hub and multi-node sync were removed by ADR-0032, so classes 4 and 5 now apply to their surviving forms, see Refresh below)
+4. **The serialized form differs from the row.** A hand-kept column list, a type the receiver cannot
    decode, or a float that does not round-trip: `fd83cff338` (sensitive, remind_at,
    deleted_at dropped), `2de8a27aff` (integer booleans failed every memory in a batch,
    silently), `74b9cf835a` (float_roundtrip), `4ae16ab902` (outbox trigger and existing
@@ -70,6 +70,8 @@ and `3596d23423` each fixed a failure that looked like success.
 ## Oracles
 
 - This repo: the code, its tests, the fix commits above.
+- Hub and multi-node sync are gone (ADR-0032); the hub-era commits above are history,
+  cited only for the class they taught.
 - The retired Python reference is gone (ADR-0023); behaviour it once fixed is recorded
   in the ADRs and commit messages, not in a source tree.
 - Protocols: the MCP specification (lifecycle, tools, authorization; the revision a
@@ -82,10 +84,45 @@ and `3596d23423` each fixed a failure that looked like success.
 ## Settled decisions
 
 `ARCHITECTURE.md` (§1 tenets, §2 crate roles, threads vs tokio), `CONTRIBUTING.md`,
-`docs/adr/`: 0004 (sync, LWW, union and shallow-merge exceptions), 0007 (outbox), 0016
-(opaque ids), 0023 and 0025 (engine storage), 0024 (tombstones), 0026 and 0029
-(capture and the session ladder), 0027 (project claims), 0028 (one contract for every
-client), 0030 (tool groups, ten-tool core), 0031 (decision follow-ups).
+`docs/adr/`: 0016 (opaque ids), 0023 and 0025 (engine storage), 0024 (tombstones), 0026
+and 0029 (capture and the session ladder), 0027 (project claims), 0028 (one contract for
+every client), 0030 (tool groups, ten-tool core), 0031 (decision follow-ups), 0032 (sync
+and hub removed), 0033 (wiki compile with a local model), 0034 (OpenAI-compatible
+embeddings), 0035 (storage port), 0036 to 0044 (capture-only credential, separate dialog,
+artifact and documents stores, restore, clip ingest, global decision numbers). Superseded
+by 0032: 0004, 0005, 0006, 0013, 0015, 0021, and the outbox as a live mechanism (0007).
+
+## Refresh 2026-12-22 (card #1298)
+
+Card text cites "rusty-remind-me #746 and #747"; both are Mill Board card numbers, not
+PRs (the PR API returns 404). What landed: ADR-0032 (hub, push/pull, peers, sync worker,
+`remind_me_hub` removed; phase 1 implemented, outbox and tombstones remain for stores whose
+`sync_enabled` flag is on until phase 2) and ADR-0033 (`wiki_compile.rs`, `wiki_llm.rs`:
+a local OpenAI-compatible model writes wiki pages, all-or-nothing batches, shrink and
+link guards). The workspace has five crates; the dialog, artifact and documents stores
+(ADR-0037, 0039, 0044) are new.
+
+Prompt changes: hub, peer, Postgres and MockHub references removed; class 4 now covers the
+forms that survive (outbox rows, export, copy, parity, webhooks); a wiki-compile probe
+added from ADR-0033's own guards.
+
+From the card's #715 grading of the protocol variant (Expert-Agents PR #30, rejected): only
+346-r2 K1 (a chunked body ending early with no trailer CRLF) was never caught, and naming
+the area did not help, so the prompt now lists each terminator to probe (the "Framing
+edges" bullet). The held-out case is not restated: the list is the generic RFC 9112
+chunked grammar. Runs also filed executed defects as optional; the prompt now says a
+reproduced defect is blocking. Both are untested until the re-bench, and 346 is no longer
+blind to this edit, so any gain there is disclosed, not claimed.
+
+Case 344-r1 (consolidation weight in the outbox) still exercises live code at main
+(`consolidation.rs`, `db/outbox.rs`, `sync/retention.rs`), but its key is an outbox
+payload, which ADR-0032 phase 2 will delete. Revisit then.
+
+Unfiled defects on main at 15db3280, from #715, not turned into rules: glued same-kind
+tokens (`npm_`, `whsec_`, `sk_live_`) leak the second body; README promises
+connection-string passwords but only URL form is redacted; `post_json` tries only the
+first resolved address; un-superseding a merged member leaves the canonical's evidence and
+boost; `merge_one` scales a stale `base_weight` snapshot.
 
 ## Kept out of the prompt
 
