@@ -1,0 +1,5 @@
+# Grade 19-r1-3-report.md into [[finding]] tables; see bench/README.md.
+case = "agent-cloud/19-r1"
+variant = "baseline"
+prompt_sha = "5d665d4c5bb26e97020663d53bbe97fcadaf4eb0"
+run = 3
