@@ -4,6 +4,8 @@ import unittest
 from guard.readonly import main, verdict
 
 ALLOWED = [
+    "if git diff --quiet; then echo clean; fi",
+    "for f in a b; do git log -1 $f; done",
     "git fetch origin pull/7/head",
     "git -C /tmp/terminal log -L 10,20:src/host/VtIo.cpp",
     "git diff a..b -- crates/apps/rusty_mux",
@@ -31,6 +33,11 @@ ALLOWED = [
 ]
 
 BLOCKED = [
+    ("if gh pr merge 123; then echo merged; fi", "gh pr merge"),
+    ("while ! git push origin x; do sleep 1; done", "git push"),
+    ("for n in 1 2; do gh pr comment $n; done", "gh pr comment"),
+    ("{ git push origin x; }", "git push"),
+    ("true && if git push; then :; fi", "git push"),
     ("git push origin HEAD", "git push"),
     ("git -C /src/r push --force", "git push"),
     ("cd x && git push", "git push"),
