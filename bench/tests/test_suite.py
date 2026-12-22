@@ -84,6 +84,13 @@ class SuiteTest(unittest.TestCase):
                                          "ref": "refs/pull/7/head"})
         self.assertEqual(data["variant"]["baseline"], {"subject": "baseline.prompt.toml", "model": "m"})
 
+    def test_an_isolated_suite_says_so_and_keeps_cargo_readable(self) -> None:
+        plain = tomllib.loads(suite.suite_toml("mux", [case()], "m"))
+        self.assertNotIn("isolated", plain)
+        data = tomllib.loads(suite.suite_toml("mux", [case()], "m", isolated=True))
+        self.assertIs(data["isolated"], True)
+        self.assertEqual(data["readable"], ["~/.cargo", "~/.rustup"])
+
     def test_a_re_review_lists_the_prior_findings_and_a_first_review_none(self) -> None:
         first, second = case(), case(round=2, prior="7-r1")
         self.assertNotIn("Prior findings", suite.task(first, None))

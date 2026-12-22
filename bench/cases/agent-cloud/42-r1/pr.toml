@@ -1,0 +1,7 @@
+expert = "agent-cloud"
+repo = "baileyrd/agent_cloud"
+pr = 42
+title = "Launch contract for untrusted agents, tested end to end (#1066)"
+round = 1
+base = "ca14ee39718126ac269c51b13f43dc6288b7cf64"
+head = "b04d0d3b5a2fb7dc5519ca01e85fb6d8f85b6cbd"

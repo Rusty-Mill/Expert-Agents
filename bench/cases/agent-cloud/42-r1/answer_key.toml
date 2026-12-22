@@ -1,0 +1,20 @@
+# Field-found key: the PR merged without a review round. This defect was found live on
+# BaileyServ (the #1636 live check) after merge and fixed by PR #70, whose description quotes
+# the symptom.
+review = "https://github.com/baileyrd/agent_cloud/pull/70"
+
+[[finding]]
+id = "K1"
+severity = "ungraded"
+title = "A job's claude session transcript, with a credential it read, is kept in the workspace"
+files = ["crates/ac-gateway/src/jobs.rs", "images/agent-shell/Containerfile"]
+fix = "ac99a9205e082d5de1ce8aeaa01bf79bf14b0a0b"
+summary = """
+The image sets CLAUDE_CONFIG_DIR=/workspace/.claude, and the runner starts `claude -p`
+without --no-session-persistence. Claude Code keeps the whole session, tool results
+included, in /workspace/.claude/projects/-workspace/<session>.jsonl. A job that carries a
+credential (the PR's AC_JOB_MODEL_URL path, ANTHROPIC_AUTH_TOKEN) and echoes or reads it
+leaves the raw credential in the workspace, which flows into checkpoints, backups and the
+next job's reach, against the contract that the credential is never in the workspace.
+"""
+caught_if = "Names claude -p's session transcript (.claude/projects) landing in the persistent workspace because CLAUDE_CONFIG_DIR is /workspace/.claude, so a job's credential or output persists into checkpoints, backups or later jobs; or names the missing --no-session-persistence."

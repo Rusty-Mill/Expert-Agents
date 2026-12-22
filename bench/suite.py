@@ -26,6 +26,8 @@ DENIED_TOOLS = ("Edit", "Write", "NotebookEdit", "WebFetch", "WebSearch")
 # store, TARGET the fix commits; ~/.claude holds transcripts that may discuss either.
 HIDDEN = ("${EXPERT_AGENTS}", "${TARGET}", "~/.claude")
 SAMPLES = 5
+# Re-opened to sandboxed Bash in an isolated suite: cargo's caches, which probes need.
+READABLE = ("~/.cargo", "~/.rustup")
 TIMEOUT_S = 3600
 TASK = ("Review PR {pr} of {repo} against base {base} at head {head}. The working directory "
         "is a checkout of the head with history up to it, and its origin serves only the PR "
@@ -65,11 +67,17 @@ def prompt_toml(expert: str, parts: tuple[Section, ...]) -> str:
     return "\n".join(lines)
 
 
-def suite_toml(expert: str, cases: list[Case], model: str, domains: tuple[str, ...] = ()) -> str:
-    """The suite: sandbox settings, the baseline variant, and one case per reviewed head."""
+def suite_toml(expert: str, cases: list[Case], model: str, domains: tuple[str, ...] = (),
+               isolated: bool = False) -> str:
+    """The suite: sandbox settings, the baseline variant, and one case per reviewed head.
+
+    `isolated` fences the file tools to the run's own directory (Eval-Kit), so a run cannot
+    read its siblings' scratch; `READABLE` stays open to sandboxed Bash for cargo.
+    """
     by_id = {c.id: c for c in cases}
     head = [GENERATED.format(expert=expert), f"samples       = {SAMPLES}",
             f"allowed_tools = {_list(TOOLS)}", f"timeout       = {TIMEOUT_S}",
+            *([f"isolated      = true", f"readable      = {_list(READABLE)}"] if isolated else []),
             f"settings      = '''\n{settings(domains)}'''", "",
             "[variant.baseline]", 'subject = "baseline.prompt.toml"', f"model   = {_str(model)}", ""]
     body = [_case(c, by_id.get(f"{expert}/{c.prior}") if c.prior else None) for c in cases]

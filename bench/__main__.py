@@ -1,6 +1,6 @@
 """Bench commands around Eval-Kit.
 
-  python3 -m bench suite <expert> [--model M] [--allow-domain D]... [--check]
+  python3 -m bench suite <expert> [--model M] [--allow-domain D]... [--isolated] [--check]
       Write bench/suites/<expert>/: the Eval-Kit suite and the prompt spec.
   python3 -m bench extract <expert> --out reports/<expert>/<date>-<variant>/
       Write each stored run's report and a graded-run skeleton for bench.scorer.
@@ -47,7 +47,8 @@ def write_suite(args: argparse.Namespace) -> int:
     if not model:
         raise ValueError("--model is required for a new suite; it is recorded in the suite")
     domains = tuple(args.allow_domain) if args.allow_domain else _domains(current)
-    files = generated(args.expert, model, domains)
+    isolated = args.isolated or bool(current.get("isolated"))
+    files = generated(args.expert, model, domains, isolated)
     if args.check:
         stale = sorted(n for n, text in files.items() if _read(out / n) != text)
         for name in stale:
@@ -75,7 +76,8 @@ def write_triage(args: argparse.Namespace) -> int:
     return 0
 
 
-def generated(expert: str, model: str, domains: tuple[str, ...]) -> dict[str, str]:
+def generated(expert: str, model: str, domains: tuple[str, ...],
+              isolated: bool = False) -> dict[str, str]:
     """The files `suite` writes for an expert, by name."""
     manifest = _manifest(expert)
     files = [p["file"] for p in manifest["prompt"] if p["kind"] == "claude-subagent"]
@@ -83,7 +85,7 @@ def generated(expert: str, model: str, domains: tuple[str, ...]) -> dict[str, st
         raise ValueError(f"{expert} has no Claude subagent prompt")
     roles = {s["heading"]: s["role"] for s in manifest.get("section", [])}
     parts = suite.prompt_sections((EXPERTS / expert / files[0]).read_text(), roles)
-    return {"suite.toml": suite.suite_toml(expert, _cases(expert), model, domains),
+    return {"suite.toml": suite.suite_toml(expert, _cases(expert), model, domains, isolated),
             "baseline.prompt.toml": suite.prompt_toml(expert, parts)}
 
 
@@ -188,6 +190,9 @@ def _parser() -> argparse.ArgumentParser:
     gen.add_argument("--allow-domain", action="append", default=[], metavar="DOMAIN",
                      help="let sandboxed Bash reach DOMAIN (repeatable); defaults to the "
                           "committed suite's. github.com exposes the live review")
+    gen.add_argument("--isolated", action="store_true",
+                     help="Eval-Kit isolated suite: file tools cannot read sibling runs; "
+                          "kept once committed")
     gen.add_argument("--check", action="store_true", help="exit 1 if the committed files are stale")
     ext = sub.add_parser("extract", help="per-run reports and graded-run skeletons")
     ext.set_defaults(command=write_reports)
