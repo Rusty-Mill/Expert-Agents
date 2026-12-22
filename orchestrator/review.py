@@ -83,11 +83,11 @@ def command(job: Job, worktree: Path, out: Path) -> list[str]:
     raise ValueError(f"unknown engine {job.engine!r}: codex or claude")
 
 
-def verdict_of(text: str, repo: str, pr: int, head: str) -> str:
-    """The verdict, or `review incomplete` if the output lacks the repo, PR, head or a verdict."""
+def verdict_of(text: str, repo: str, pr: int, base: str, head: str) -> str:
+    """The verdict, or `review incomplete` if the output lacks the repo, PR, base, head or a verdict."""
     low = text.lower()
     found = [v for v in VERDICTS if v in low]
-    if not (found and head in text and str(pr) in text and repo.lower() in low):
+    if not (found and head in text and base in text and str(pr) in text and repo.lower() in low):
         return "review incomplete"
     return max(found, key=low.rfind)
 
@@ -109,13 +109,29 @@ def execute(job: Job, prior: str, run: Sh = sh) -> tuple[str, str]:
         try:
             done = run(command(job, tree, out), input=fill(job.prompt, job, prior),
                        cwd=tree, timeout=job.timeout)
-            text = out.read_text() if job.engine == "codex" and out.is_file() else done.stdout
-            return ("completed" if done.returncode == 0 and text.strip() else "failed",
-                    text if text.strip() else done.stderr.strip())
+            if job.engine == "codex":  # the result file is the artifact; stdout is diagnostics
+                text = out.read_text() if out.is_file() else ""
+            else:
+                text = done.stdout
+            if done.returncode or not text.strip():
+                return "failed", text.strip() or done.stderr.strip() or done.stdout.strip() or "no result"
+            if (why := tampered(job, tree, run)):
+                return "failed", why
+            return "completed", text
         except subprocess.TimeoutExpired:
             return "failed", f"timed out after {job.timeout}s"
         finally:
             run(["git", "-C", str(job.clone), "worktree", "remove", "--force", str(tree)])
+
+
+def tampered(job: Job, tree: Path, run: Sh) -> str:
+    """Why the reviewed tree no longer is the pinned head ('' if it is): a moved HEAD or any
+    change to tracked files (probe tests belong outside the tree; untracked files are ignored)."""
+    head = run(["git", "-C", str(tree), "rev-parse", "HEAD"]).stdout.strip()
+    if head != job.head:
+        return f"reviewed tree is at {head or 'unknown'}, not the pinned head {job.head}"
+    dirty = run(["git", "-C", str(tree), "status", "--porcelain", "--untracked-files=no"]).stdout.strip()
+    return f"the reviewer modified tracked files in the reviewed tree:\n{dirty}" if dirty else ""
 
 
 def dispatch(job: Job, path: Path, run: Sh = sh) -> Row | None:
@@ -125,7 +141,7 @@ def dispatch(job: Job, path: Path, run: Sh = sh) -> Row | None:
     row = Row(job.repo, job.pr, job.head, job.base, job.reviewer, job.engine, job.model,
               ledger.attempts(rows, (job.repo.lower(), job.pr, job.head, job.reviewer)) + 1,
               "dispatched", now())
-    if ledger.blocks_dispatch(rows, row.key):
+    if ledger.blocks_dispatch(rows, row.key, job.base):
         return None
     ledger.append(path, row)
     prior = ledger.prior_findings(rows, job.repo, job.pr, job.reviewer, job.head)
@@ -133,14 +149,14 @@ def dispatch(job: Job, path: Path, run: Sh = sh) -> Row | None:
         state, text = execute(job, prior, run)
     except ValueError as err:
         state, text = "failed", str(err)
-    verdict = verdict_of(text, job.repo, job.pr, job.head) if state == "completed" else ""
+    verdict = verdict_of(text, job.repo, job.pr, job.base, job.head) if state == "completed" else ""
     if state == "completed" and verdict == "review incomplete":
         state = "failed"
     if state == "completed":
         try:
-            state = "completed" if pr_shas(job.repo, job.pr, run)[1] == job.head else "stale"
+            state = "completed" if pr_shas(job.repo, job.pr, run) == (job.base, job.head) else "stale"
         except ValueError as err:
-            state, text = "failed", f"could not re-read the head: {err}"
+            state, text = "failed", f"could not re-read base and head: {err}"
     done = replace(row, state=state, at=now(), verdict=verdict, findings=text)
     ledger.append(path, done)
     return done

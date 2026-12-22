@@ -19,7 +19,9 @@ scratch worktree of `--clone` (default `.`, a clone of the target) and refuses i
 pinned head, passes the previous head's findings, runs the reviewer read-only, re-reads the head
 (moved: `stale`), appends the ledger rows and prints a PR comment ending with the footer and
 "covers head <sha> only". It never posts, approves or merges; step 5 (evaluate) stays with you.
-A key already dispatched or completed is skipped. Exit 1 if any review failed or went stale.
+A key already dispatched or completed against the same base is skipped. A review fails if the
+reviewer changed tracked files in the worktree, the output lacks the exact repo, PR, base and head,
+or codex wrote no result file; it goes stale if base or head moved. Exit 1 if any review failed or went stale.
 
 ## For each requested review (what the command does)
 
@@ -66,7 +68,8 @@ A key already dispatched or completed is skipped. Exit 1 if any review failed or
 
 ## Tracking
 
-The ledger is a local JSONL file, never committed (D1223): `--ledger`, else
+The ledger is a local JSONL file, never committed (D1223), created owner-only (0700/0600), refused if a symlink, group/world-accessible
+or inside a git work tree: `--ledger`, else
 `$EXPERT_AGENTS_LEDGER`, else `~/.expert-agents/ledger.jsonl`. It is append-only, one row per
 state change, and holds the findings, so it may quote private code. A row has an empty `triage`
 map where the owner records each finding as real, design or false positive. Anything shared goes
