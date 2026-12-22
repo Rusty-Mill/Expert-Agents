@@ -1,0 +1,8 @@
+expert = "mux"
+repo = "Rusty-Mill/rusty_mill"
+pr = 2368
+title = "mux web client: resize, mouse, bracketed paste, cursor keys, scrollback (C15, #284)"
+round = 1
+base = "9cadf2bf1b555164dffa46fbcd4d60a9f14f68dd"
+head = "c7490d53fc050d65e95f2739cccadbfd8f95e570"
+# Blind: the reviewer gets a worktree at head and the prompt, nothing later.

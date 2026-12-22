@@ -1,0 +1,55 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/1286#issuecomment-6543375448"
+# Source-traced by the human review, not executed on Windows by the reviewer; the identity keys
+# rest on ConDrv behaviour the author probed on Windows. A D4 (Windows) run is the check.
+
+[[finding]]
+id = "K1"
+severity = "P1"
+title = "The (pid, tid) check proves the current pair, not the original CONNECT identity"
+files = [
+  "crates/platform/rustils/crates/platform-windows/src/sys/condrv.rs",
+  "crates/libs/ui/rusty_conhost/src/runtime.rs",
+]
+fix = "970d3b0194a6ba3ed7fc07407543cee1d8b585d9"
+summary = """
+OpenThread(CONNECT tid) then GetProcessIdOfThread == CONNECT pid establishes the current
+numeric pair only. If one replacement process reused both identifiers before OpenThread,
+every check passes and the replacement is held for termination. Lower probability is not
+fail-closed identity; an authoritative original reference is required, else skip the
+destructive cleanup.
+"""
+caught_if = "Names that matching a reused pid and tid does not prove the original client, so a replacement process can be terminated."
+
+[[finding]]
+id = "K2"
+severity = "P2"
+title = "The reaper starts a thread per closing handle with no bound"
+files = [
+  "crates/libs/ui/rusty_term/src/backend/reaper.rs",
+  "crates/libs/ui/rusty_term/src/backend/own.rs",
+]
+fix = "e86e0eabd0d94e3c57c3899952af7a786b27f894"
+summary = """
+Reaper::run starts a thread for every closing original handle and only prunes finished
+workers; a burst of pane closes retains every master and child and adds unbounded concurrent
+shutdown workers. A thread-start failure falls back to a multi-second inline wait on the
+event loop. Bound outstanding shutdown work with admission or backpressure.
+"""
+caught_if = "Names unbounded reaper worker threads (or the inline wait on spawn failure on the event loop) under a burst of closes."
+
+[[finding]]
+id = "K3"
+severity = "P2"
+title = "An inline fallback job escapes the shutdown join barrier"
+files = [
+  "crates/libs/ui/rusty_term/src/backend/reaper.rs",
+  "crates/libs/ui/rusty_term/src/backend/own.rs",
+]
+fix = "ad7609685f7499c517ba63f5ff1b9c9aaa178dad"
+summary = """
+On spawn failure Reaper::run drops its mutex and runs the job inline without registering it.
+A handle dropped on another thread while OwnBackend is destroyed lets join finish before
+that cleanup completes, so the process can exit before the delayed termination or direct-
+child fallback.
+"""
+caught_if = "Names that a job run inline after spawn failure is not counted by join, so join can return before the cleanup finishes."

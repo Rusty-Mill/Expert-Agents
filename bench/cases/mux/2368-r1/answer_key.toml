@@ -1,0 +1,66 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/2368#pullrequestreview-6330369148"
+# Keys from the Codex review of the exact head (r1, r2) and from the PR author's account's blocking
+# comment (r3); the review login is not Dottius's.
+
+[[finding]]
+id = "K1"
+severity = "P1"
+title = "New decision rows restate the decisions instead of citing them"
+files = [
+  "docs/projects/mux/DECISIONS.md",
+]
+fix = "fcb8720c932830f5442eeacbf6524e39d35dca7a"
+summary = """
+The four new rows reproduce the decisions' behaviour and rationale instead of staying index
+entries. AGENTS.md requires documents to cite the global decision number without restating
+its text, so these rows are a second maintained copy of decisions owned by remind-me.
+"""
+caught_if = "Names that the DECISIONS.md rows copy decision text rather than cite D1102, D1103, D1104 and D1106 by number."
+
+[[finding]]
+id = "K2"
+severity = "P2"
+title = "Fitted window size can exceed the server's retained-cell limit"
+files = [
+  "crates/apps/rusty_mux/crates/web/src/view.rs",
+  "crates/apps/rusty_mux/crates/web/src/ffi.rs",
+]
+fix = "fcb8720c932830f5442eeacbf6524e39d35dca7a"
+summary = """
+The per-axis clamp still produces sizes the server rejects. A 5120x1440 viewport with 10x20
+cells requests 510x64, and validate_size rejects its 5,165,280 retained cells against the
+4,194,304 limit. The view also ignores the Failed response to the resize and keeps the old
+size with no explanation.
+"""
+caught_if = "Names that fit() bounds only each axis, not the screen/retained-cell budget, so the server refuses the size, and the refusal is not surfaced."
+
+[[finding]]
+id = "K3"
+severity = "P2"
+title = "A mouse release reports the wrong button when presses overlap"
+files = [
+  "crates/apps/rusty_mux/crates/web/www/mux.js",
+]
+fix = "fcb8720c932830f5442eeacbf6524e39d35dca7a"
+summary = """
+With overlapping buttons, held keeps only the most recent button and any mouseup releases it
+and clears state. Left-down, right-down, left-up, move, right-up emits a right release for
+the left-up, then hover motion, and never the left release. Track the set of pressed buttons
+and report the button actually released.
+"""
+caught_if = "Names that mouseup releases the last-pressed button instead of e.button when buttons overlap, leaving a stuck button or wrong drag state."
+
+[[finding]]
+id = "K4"
+severity = "P2"
+title = "A horizontal-only wheel event is sent as a vertical wheel report"
+files = [
+  "crates/apps/rusty_mux/crates/web/www/mux.js",
+]
+fix = "fcb8720c932830f5442eeacbf6524e39d35dca7a"
+summary = """
+With mouse reporting on, a trackpad event with deltaX != 0 and deltaY == 0 takes the false
+branch of the comparison and sends a vertical wheel-down report. Without a lease the stray
+input can also start lease acquisition.
+"""
+caught_if = "Names that deltaY == 0 is treated as a downward wheel step and reaches the application or requests the lease."

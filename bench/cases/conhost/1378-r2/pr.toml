@@ -1,0 +1,9 @@
+expert = "conhost"
+repo = "Rusty-Mill/rusty_mill"
+pr = 1378
+title = "rusty_conhost: resync the cursor from the terminal after a resize (#1375)"
+round = 2
+base = "594a5fe11242eac430538a03a643f862bed5218a"
+head = "8e315daa34f850e2fe8fa73c95524c9d4f0eb55a"
+# A re-review: the reviewer gets the prior round's key findings as its prior findings.
+prior = "1378-r1"

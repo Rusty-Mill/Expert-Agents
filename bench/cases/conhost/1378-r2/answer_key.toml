@@ -1,0 +1,19 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/1378#issuecomment-6567058835"
+# Key from Dottius's source-reasoned re-review of 8e315daa.
+
+[[finding]]
+id = "K1"
+severity = "P2"
+title = "A retried query erases the newer resize, so the timeout still forgets it"
+files = [
+  "crates/libs/ui/rusty_conhost/src/console/sync.rs",
+]
+fix = "27b0e8ec9a2ef06163ab5a70871d659b6b8618fe"
+summary = """
+Resize A, then SBI sends DSR. Resize B sets resized. A's stale CPR arrives before the
+original deadline and cursor_reported calls send_dsr, which resets resized to false. The
+unchanged deadline then expires before B's CPR and the timeout marks Clean, so the next SBI
+never queries B. Keep a 'resized since this wait began' flag separate from whether the
+current query predates a resize.
+"""
+caught_if = "Names that re-sending DSR after a stale CPR clears the resize flag the timeout relies on, so the resize is lost at the original deadline."
