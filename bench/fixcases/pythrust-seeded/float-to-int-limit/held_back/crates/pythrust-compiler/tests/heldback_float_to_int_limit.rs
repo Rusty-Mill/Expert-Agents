@@ -12,6 +12,12 @@ print("unreachable")
 "####).unwrap();
     let out = Command::new(env!("CARGO_BIN_EXE_pythrust")).arg("run").arg(&path).output().unwrap();
     let _ = std::fs::remove_dir_all(&dir);
+    assert!(!out.status.success(), "the overflow must stop the program");
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("OverflowError"),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert_eq!(
         String::from_utf8_lossy(&out.stdout),
         r####"-9223372036854775808
