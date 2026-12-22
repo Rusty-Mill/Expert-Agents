@@ -1,0 +1,30 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1286-r3"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 5
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "Docs still say child killed only if host fails to shut down"
+
+triage = "real"
+reason = "Traced: own.rs:198-209 kills when done and child alive after SETTLE; runtime.rs run() (head 613-623) does close/reap/set_shut_down with kill_at None after an engine error. Stale text verbatim at head design.md:359 and own.rs:172-173, and identical on origin/main (design.md:359, own.rs:172-173 doc unchanged; end_survivor unchanged). Doc-only defect. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F2"
+severity = "P3"
+title = "D2 admission (OpenThread/GetProcessIdOfThread) awaits co-sign"
+
+triage = "design_question"
+reason = "Documented as intended process at head design.md:900 ('pending Nano's and Dottius's co-sign'); on main design.md:915 Nano has co-signed, Dottius's still pending. Not a code defect. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F3"
+severity = "P3"
+title = "250 ms settle then kill_single on a still-terminating process may print misleading error"
+
+triage = "false_positive"
+reason = "Speculative: no trace shows TerminateProcess leaves the process unsignalled for 250 ms (a terminated process object is signalled promptly and try_wait observes it); reviewer only proposes a probe. end_survivor (own.rs:198-209, unchanged on main) merely logs on error and exit code is unaffected. Cannot be confirmed without Windows. [source trace; needs Windows to confirm]"
+

@@ -1,0 +1,46 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1246-r2"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 3
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "Design 7.4 ANSI record-cache cap says 2 records, code keeps 3"
+
+triage = "real"
+reason = "At head read_records (read.rs:~642-678) pushes the whole 4-byte UTF-8 of a pair on the low half's record, split_off(count) keeps 3 extra into cached_records; design.md:614 still says '2 records'. Memory impact trivial. On origin/main design.md:637 still says '3 bytes, 2 records' and read_records (read.rs:855-915) is unchanged in this respect, so still stale."
+
+[[finding]]
+id = "F2"
+severity = "P3"
+title = "Inconsistent counts during echo hold (as design question)"
+
+triage = "fixed_since"
+reason = "Confirmed at head: read.rs:262 returns self.input.len(), read.rs:313 returns no records when echo_held, console.rs sync_input_available uses input.is_empty(); design.md at head has V1-V8 only, nothing recorded. On origin/main this is gone: read.rs ready_records() returns 0 while reads_behind() (echo_held||reads_cut), used by get_number_of_input_events and sync_input_available; design.md:495 records it as V12 ('count, the input event and a NOWAIT peek report no available records until the owed reads resume'). Fixed in d62baed40 'preserve cancelled input and resume held reads safely' or nearby. Not documented as intended at head (7.4 says only input stays queued), so not a design_question."
+
+[[finding]]
+id = "F3"
+severity = "P3"
+title = "held_unit hidden from GetConsoleInput/GetNumberOfInputEvents"
+
+triage = "fixed_since"
+reason = "At head not counted anywhere (input.len() only). On main ready_records() adds held_unit and read_records chains it (read.rs:313-318, 869-871)."
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "held_unit not listed in 7.4 cache row"
+
+triage = "real"
+reason = "design.md:614 at head and :637 on main list only the split UTF-8 char and expanded records; grep finds no held_unit in design.md on main. Doc nit."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "read.rs module doc omits drain retries"
+
+triage = "real"
+reason = "read.rs lines 4-8 identical at head and main; Event::OutputDrained also calls serve_reads. Doc nit."
+

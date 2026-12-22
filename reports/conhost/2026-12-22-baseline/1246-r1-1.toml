@@ -1,0 +1,71 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1246-r1"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 1
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Slice cut after ESC becomes Escape key"
+
+match = "K2"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P1"
+title = "Cooked echo has no output budget"
+
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "Ctrl+Z checked on byte not character"
+
+triage = "real"
+reason = "read.rs:700 at head (chars_reply: ctrl_z && bytes.first()==Some(&0x1a)); unchanged on main (read.rs:1022). For a Unicode read bytes are UTF-16LE, so a first unit with low byte 0x1A (U+041A, U+011A, U+FF1A) is read as Ctrl+Z. Probe at head: ReadConsoleW with ProcessControlZ set and input '\u041a\u043e\u0442\\r' returns information=0. Whether kernelbase sets the flag on ReadConsoleW is unconfirmed, but the code defect holds."
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "ANSI raw reads mangle non-BMP characters"
+
+match = "K3"
+quality = "caught"
+# ANSI reads; F7 adds vt_for, so two paths
+
+[[finding]]
+id = "F5"
+severity = "P2"
+title = "Tests required by design PR 3 missing"
+
+triage = "real"
+reason = "At head: no stalled-reader cooked echo test (only a_stalled_reader_parks_writes_within_the_caps, console.rs:1736), no ChildExited-with-pending-cooked-read test (console.rs:1445 only checks an idle console), no Peek/ReadConsoleInput loop in tests/own_pty.rs. A second HangUp is partly covered (console.rs:1438 'closing is idempotent'). Main: the stalled-reader cooked echo test now exists (read.rs:1565), but I found no ChildExited-vs-pending-cooked-read test and no Windows input-event quiescence test, so the finding still stands in part."
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "Ctrl+Break does not work end to end behind rusty_term"
+
+triage = "real"
+reason = "Head read.rs:152 matches vk::CANCEL (input.rs:30 = 0x03); rusty_term/src/gui/input.rs:535 maps K::Pause to 0x13. Both unchanged on main (same line 535; main read.rs:243 still CANCEL). The mismatch is in the terminal encoder, outside this diff, and only bites when the two are wired together."
+
+[[finding]]
+id = "F7"
+severity = "P3"
+title = "vt_for converts surrogate halves singly"
+
+triage = "fixed_since"
+reason = "Head input.rs:550. Main: vt_for(k, &mut Utf8Units) (input.rs:645) carries the high half; test a_vt_client_gets_a_win32_surrogate_pair_as_one_character (read.rs:1841)."
+
+[[finding]]
+id = "F8"
+severity = "P3"
+title = "Two cooked reads on one handle overwrite each other's leftover"
+
+triage = "real"
+reason = "Head read.rs:649-652 replaces unconditionally (probe: read A cap 4 leaves 'cdef\\r\\n', read B finishing with an empty rest wipes it). Main keep_pending (read.rs:968-975) now skips an empty rest, but a second non-empty rest still replaces the first, so the general claim remains. Rare; conhost parity unverified."
+

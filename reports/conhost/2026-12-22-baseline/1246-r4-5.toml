@@ -1,0 +1,38 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1246-r4"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 5
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "K1 tests skip the line that fixed it (turn() not driven)"
+
+triage = "real"
+reason = "Confirmed: runtime.rs:934-941 helper loops work()+must_poll(); the three tests never call turn(); the only turn() decision site is runtime.rs:530. A revert there would not fail them. On origin/main the same helper/tests are unchanged (runtime.rs:1339-1366) and no test pins turn()'s ordering (other turn() callers test joining/grace). Test-coverage gap, not a runtime defect."
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "design 7.4 understates ANSI record cache (astral char: 3 records)"
+
+triage = "real"
+reason = "Confirmed by code: read.rs:637-675 read_records expands the low-surrogate's record into up to 4 UTF-8 records and caches `extra` beyond count -> 3 for U+1F600 with count 1 (high half yields none); doc row at design.md:614 (head) says 2 records. On main the code (read.rs:855-910, now via self.ansi) is the same shape and the design row (main:637) is unchanged. Doc nit, no runtime effect."
+
+[[finding]]
+id = "F3"
+severity = "P3"
+title = "paste >4096 loses start while cooked read waiting (design question)"
+
+triage = "fixed_since"
+reason = "Reproduced at head with a scratch test in console/read.rs: cooked ReadConsoleW cap 64 KiB waiting, Event::Input of 'cd C:\\safe\\r'+5000*'a'+'\\r' -> 1 completion, logs=1 (InputDropped), length 4096 'aaaa...', first line gone. Code: read.rs:90-120 terminal_input stores all, serve_reads only at end; input.rs:681 Queue::push pop_front at >=4096. On origin/main the same probe (with slices continued via ServeReads) gives completion 'cd C:\\safe\\r\\n' (first line intact); main's console/read.rs resume_input (lines ~108-121) decodes a byte at a time and calls serve_reads when the front read is a Line or input.len()>=MAX_RECORDS, with the comment 'so a long text token cannot fill the record queue before"
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "design 3.5 module table / API sketch drift"
+
+triage = "real"
+reason = "Confirmed: design.md:235 lists 'waiting reads' under input.rs; code is in console/read.rs; design.md:156 sketch `Console::new(cfg: ConsoleConfig)` vs head `Console::new(SIZE, condrv::key_for)` (main adds a codec arg). Doc drift, harmless; unchanged on main."
+

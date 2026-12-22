@@ -1,0 +1,55 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1286-r3"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 1
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "Docs still say child killed only if host fails to shut down"
+
+triage = "real"
+reason = "Traced: own.rs:198-209 kills when done and child alive after SETTLE; runtime.rs run() (head 613-623) does close/reap/set_shut_down with kill_at None after an engine error. Stale text verbatim at head design.md:359 and own.rs:172-173, and identical on origin/main (design.md:359, own.rs:172-173 doc unchanged; end_survivor unchanged). Doc-only defect. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "11.2 wait_shut_down contract overclaims"
+
+triage = "real"
+reason = "head pty.rs:82-91 doc ('true means the host is done, not that every client has exited') vs design.md:943; runtime.rs run() 613-623 sets latch after reap() that returns at once when kill_at is None; reap() head 631-640. Row text identical on origin/main design.md:958. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "No section 10 row for #1259"
+
+triage = "real"
+reason = "Head design.md:763,765 and main design.md:778,780 contain no 1259 mention in section 10 (grep of the section: 0 hits both). Low-impact documentation gap; 1259 is recorded in 7.3, V9, V10, 11.2 so not scope drift. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "Both pid and tid reused by one new process (K1 residual)"
+
+match = "K1"
+quality = "caught"
+# non-blocking residual: pid and tid both reused by one process; needs Windows
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "11.1 lacks an exact-form row for the new D2 admission"
+
+triage = "real"
+reason = "11.1 at head and main contains no 1259/OpenThread row (grep 0 hits); admission is described only at head design.md:900 / main :915. Style/process nit. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "Reaper::run retain drops JoinHandles of panicked jobs"
+
+triage = "fixed_since"
+reason = "True at head reaper.rs run() (retain at line ~38, join reports only unfinished handles). On origin/main reaper.rs was rewritten as a bounded worker pool (MAX_WORKERS=8, catch_unwind imports, 'review of 0ce71b34'), no retain/JoinHandle list remains. [source trace; needs Windows to confirm]"
+

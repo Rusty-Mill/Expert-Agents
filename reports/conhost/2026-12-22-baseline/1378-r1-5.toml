@@ -1,0 +1,46 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1378-r1"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 5
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "CPR predating later output resets host cursor"
+
+match = "K2"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "sync.rs absent from THIRD_PARTY_NOTICES"
+
+triage = "real"
+reason = "sync.rs:14-20 at head cites screenInfo.cpp/ApiDispatchers.cpp/InputStateMachineEngine.cpp CaptureNextCursorPositionReport and 'see THIRD_PARTY_NOTICES.md', carries the Microsoft notice; crates/libs/ui/rusty_conhost/THIRD_PARTY_NOTICES.md lists only msg/console/input/cooked/ctrl/read/screen+output (screenInfo.hpp only), no sync.rs entry. Identical on main (file unchanged between head and main)."
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "No test that console recovers when terminal never answers"
+
+triage = "real"
+reason = "runtime.rs:410-413/721-723/992 (head; main 696/731/1006) arm and expire cursor_until; every test injects Event::CursorWaitExpired by hand (console/sync.rs tests, fuzz.rs:439-441 cursor_armed). tests/own_pty.rs has only a_client_positioning_from_the_cursor_follows_the_terminal_after_a_resize with an answering Terminal (:754-818 head). No silent-terminal runtime test or earliest() unit test on main either (git grep cursor_until/AwaitCursor in tests: none)."
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "Late CPR becomes a keystroke (design question)"
+
+triage = "design_question"
+reason = "design.md:457 (head and main) 'A CPR outside a wait is input, as before'; line 430 'A key sequence with the same bytes is ambiguous, as it is in conhost'. After CursorWaitExpired the cursor_sync is Clean so awaiting_cursor() is false and read.rs:131 no longer captures; a late ESC[r;cR decodes as F3-family key. Mechanism true but explicitly documented; conhost parity unverifiable offline. On main cursor_wait_expired may leave Dirty but the late-CPR path is unchanged."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "Drag-resize re-asks extend the wait; add total cap"
+
+triage = "fixed_since"
+reason = "Head crates/libs/ui/rusty_conhost/src/console/sync.rs:96 stale CPR -> ask_cursor -> Effect::AwaitCursor (:119-123); runtime.rs:992 sets cursor_until=now+CURSOR_WAIT on every AwaitCursor, so each stale re-ask restarts the 500 ms; a_resize_while_asking_asks_again (sync.rs:261) pins the re-arm. Real at head. On main crates/libs/ui/rusty_conhost/src/console/sync.rs:106-121,148-169 re-asks go through send_dsr (no AwaitCursor), only the first ask emits it; design 5.7 now says 'counted from the first DSR however often the terminal is asked again'."
+

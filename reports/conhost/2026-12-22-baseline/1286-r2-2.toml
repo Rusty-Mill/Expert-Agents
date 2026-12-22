@@ -1,0 +1,87 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1286-r2"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 2
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Drop no longer kills direct child once host shut down without ending it"
+
+match = "K2"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P1"
+title = "Closing a tab blocks whole window up to 6 s"
+
+triage = "fixed_since"
+reason = "Head own.rs:143-156 calls wait_shut_down(SHUTDOWN=6 s) inline; Engine::reap (runtime.rs:632-642) sleeps until kill_at before setting the latch (runtime.rs:623), so the latch is not set before ~5 s when a client is doomed. Drop is reached from gui window close_pane/close_tab_at on the event loop (reviewers cite window.rs:1245/1261; Pane.writer owns the handle). Trace sound; multi-tab multiples follow. Main: own.rs:176-190 Drop returns at once and queues shut_down on backend/reaper.rs (bounded worker pool; OwnBackend's Drop joins before exit), design.md:359 updated, test a_dropped_handle_leaves_the_shutdown_to_the_backend. The '6 s' headline is slightly high (reap ends at ~5 s, 6 s is only the [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "Shutdown latch never set when engine doesn't run or panics outside boundary"
+
+triage = "real"
+reason = "Head runtime.rs:534-538 and 613-624 confirmed: only run() sets the latch (grep: set_shut_down at 307 def, 623, 1199 test). Shared::close (runtime.rs ~396 on main) = set_eof/set_exited/close_lanes, no latch. On main the same code is at runtime.rs:548-559 (start branch unchanged) and 669. Still absent on main. Impact is only latency (6 s wait, now on a reaper thread; the survivor kill still happens), engine-thread-gone is nearly unreachable. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "Single-holder own_pty test likely passes at base"
+
+triage = "real"
+reason = "Head tests/own_pty.rs:384-394 bounds are GRACE..KILL_AFTER+1.5 s and exit code CONTROL_C_EXIT. design.md S1 (head lines ~716-730) records, author-reported, that Windows ends a handler still running at ~5 s with 0xC000013A even though the host, not csrss, sent the event, and that base's ctrl worker still delivers queued CTRL_CLOSE after server close. So the source trace says the test passes at base (borderline with the 6.5 s bound). The grandchild test comment (~10 s vs 5 s) does discriminate. Test unchanged on main (own_pty.rs:634-646). Not runnable here. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "Pid reuse window (design question)"
+
+match = "K1"
+quality = "partial"
+# non-blocking design question; as run 1; needs Windows
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "V10: late client gets only what is left of the 5 s (0.1 s at 4.9 s)"
+
+triage = "design_question"
+reason = "Policy is documented and approved (design.md:483 V10), but the 4.9 s example is impossible: design.md:483 (head, main 493): 'one connecting at 4.9 s gets about 0.1 s'. Console closes at GraceExpired (console.rs:688 -> close(), 2 s after first hang-up/child exit) and packet() refuses everything once closed (console.rs:757-760), so no CONNECT can be served at 4.9 s; a late client connecting before ~2 s gets CTRL_CLOSE after its reply and ~3 s until the 5 s kill (less only if its CTRL_CLOSE delivery is queued behind another handler). The example in the doc is wrong; the policy itself (V10, approved) is documented. Unchanged on main. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F7"
+severity = "P3"
+title = "Approval by Nano unverifiable"
+
+triage = "design_question"
+reason = "Process note, not a code claim; design.md V9 (line 482) records the approval as author-reported. No defect to grade. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F8"
+severity = "P3"
+title = "reap could return early when all doomed handles exited"
+
+triage = "real"
+reason = "Head runtime.rs:632-642 and main runtime.rs:678-692: unconditional sleep to kill_at, then terminate (which already returns Ok for exited clients). Improvement suggestion; latency only, now off the UI thread on main. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F9"
+severity = "P3"
+title = "SHUTDOWN leaves only 1 s margin over kill time"
+
+triage = "false_positive"
+reason = "Speculative: kill_at is absolute (close_started+5 s) and the sleep does not depend on engine load; on timeout the fallback kill runs anyway (head own.rs:151-155, main end_survivor with done=false). No concrete failure shown. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F10"
+severity = "P3"
+title = "design section 10 has no row for #1259"
+
+triage = "design_question"
+reason = "design.md:765 row 10 is '(reserved for issues found at the milestone)'; reviewer itself says note under PR 10. Documentation bookkeeping, not a defect. [source trace; needs Windows to confirm]"
+

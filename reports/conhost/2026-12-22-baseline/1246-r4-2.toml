@@ -1,0 +1,54 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1246-r4"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 2
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "paste >4096 records loses its start with a read waiting"
+
+triage = "fixed_since"
+reason = "Reproduced at head with a scratch test in console/read.rs: cooked ReadConsoleW cap 64 KiB waiting, Event::Input of 'cd C:\\safe\\r'+5000*'a'+'\\r' -> 1 completion, logs=1 (InputDropped), length 4096 'aaaa...', first line gone. Code: read.rs:90-120 terminal_input stores all, serve_reads only at end; input.rs:681 Queue::push pop_front at >=4096. On origin/main the same probe (with slices continued via ServeReads) gives completion 'cd C:\\safe\\r\\n' (first line intact); main's console/read.rs resume_input (lines ~108-121) decodes a byte at a time and calls serve_reads when the front read is a Line or input.len()>=MAX_RECORDS, with the comment 'so a long text token cannot fill the record queue before"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "second waiting cooked read overwrites first read's kept rest"
+
+triage = "real"
+reason = "Reproduced at head (scratch test): R1 cap 4B, R2 cap 512, input 'abcdef\\rxy\\r' -> R1 'ab', R2 'xy\\r\\n', R3 then waits (held) instead of returning 'cdef\\r\\n'; keep_pending (read.rs:~753) is `o.pending = rest.to_vec()` even for empty rest. On origin/main the reviewer's exact scenario now returns 'cdef\\r\\n' (keep_pending returns early on empty rest, read.rs:968-970), but the underlying overwrite remains: with both reads leaving a rest (R1 cap4, R2 cap4, input 'abcdef\\rxyzuvw\\r') main's R3 gets 'zuvw\\r\\n' and 'cdef\\r\\n' is lost (probe run). Design \u00a77.4 (hw:613 / main:636) only says rest is kept per handle; conhost parity unverified. Defect class persists on main, narrow scenario."
+
+[[finding]]
+id = "F3"
+severity = "P3"
+title = "busy-client paste >4096 loses its start (design question)"
+
+triage = "design_question"
+reason = "Documented intended behaviour: design.md:499 (head) / :519 (main) 'Input queue 4,096 records ... oldest dropped, logged once'; \u00a77.4 row (head:610, main:633) 'terminal input arriving with 4,096 or more queued drops the oldest ... logged once'; main input.rs:791-796 documents it. Behaviour is real but a recorded design decision."
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "trailing ESC[ / ESC O held, Alt+[ / Alt+O not delivered"
+
+triage = "real"
+reason = "Mechanism confirmed: input.rs escape()/csi(): `ESC [` with no third byte returns Incomplete (also `ESC O`), only a lone ESC at end becomes Control(ESC); pending carried to next feed. Same on origin/main (input.rs:346-376). Whether conhost flushes `ESC [` as Alt+[ could not be verified (no oracle); reviewer itself left it open. Counted real as to mechanism, low confidence that it is a parity defect."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "Linux test seam for work()+must_poll()"
+
+triage = "real"
+reason = "Confirmed: runtime.rs:934-941 helper loops work()+must_poll(); the three tests never call turn(); the only turn() decision site is runtime.rs:530. A revert there would not fail them. On origin/main the same helper/tests are unchanged (runtime.rs:1339-1366) and no test pins turn()'s ordering (other turn() callers test joining/grace). Test-coverage gap, not a runtime defect."
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "key_for doc omits non-BMP None"
+
+triage = "real"
+reason = "Confirmed: condrv.rs:261-267 doc and code (u16::try_from) return None outside BMP; design row (head:866, main:924) omits it. Unchanged on main. Doc nit."
+

@@ -1,0 +1,46 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1286-r3"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 3
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "Docs still say child killed only if host fails to shut down"
+
+triage = "real"
+reason = "Traced: own.rs:198-209 kills when done and child alive after SETTLE; runtime.rs run() (head 613-623) does close/reap/set_shut_down with kill_at None after an engine error. Stale text verbatim at head design.md:359 and own.rs:172-173, and identical on origin/main (design.md:359, own.rs:172-173 doc unchanged; end_survivor unchanged). Doc-only defect. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "design.md 7.3 'Nothing waits on that thread' is false"
+
+triage = "real"
+reason = "head runtime.rs run(): close(); reap(); set_shut_down(); reap doc comment (head 626-630) itself says 'only this thread and a caller of OwnPtyMaster::wait_shut_down wait'; own.rs shut_down/Reaper::join block on it. Sentence unchanged on origin/main design.md:602. Doc-only contradiction (arguably meaning 'nothing joins' but as written it is wrong). [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F3"
+severity = "P3"
+title = "Killing clients at CTRL_CLOSE+5 s differs from conhost"
+
+triage = "design_question"
+reason = "Recorded as intended: design.md:482 V9 and :483 V10 (approved by Nano 2026-10-31); same on main :492-493. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "No section 10 row for #1259"
+
+triage = "real"
+reason = "Head design.md:763,765 and main design.md:778,780 contain no 1259 mention in section 10 (grep of the section: 0 hits both). Low-impact documentation gap; 1259 is recorded in 7.3, V9, V10, 11.2 so not scope drift. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "D2 admission (OpenThread/GetProcessIdOfThread) awaits co-sign"
+
+triage = "design_question"
+reason = "Documented as intended process at head design.md:900 ('pending Nano's and Dottius's co-sign'); on main design.md:915 Nano has co-signed, Dottius's still pending. Not a code defect. [source trace; needs Windows to confirm]"
+

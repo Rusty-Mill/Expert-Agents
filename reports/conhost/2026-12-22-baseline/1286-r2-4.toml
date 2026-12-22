@@ -1,0 +1,55 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1286-r2"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 4
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "After host panic, engine error or detached shell, closing tab no longer kills the shell"
+
+match = "K2"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P1"
+title = "Drop blocks UI thread ~5 s on false premise 'process exits right after'"
+
+triage = "fixed_since"
+reason = "Head own.rs:143-156 calls wait_shut_down(SHUTDOWN=6 s) inline; Engine::reap (runtime.rs:632-642) sleeps until kill_at before setting the latch (runtime.rs:623), so the latch is not set before ~5 s when a client is doomed. Drop is reached from gui window close_pane/close_tab_at on the event loop (reviewers cite window.rs:1245/1261; Pane.writer owns the handle). Trace sound; multi-tab multiples follow. Main: own.rs:176-190 Drop returns at once and queues shut_down on backend/reaper.rs (bounded worker pool; OwnBackend's Drop joins before exit), design.md:359 updated, test a_dropped_handle_leaves_the_shutdown_to_the_backend. Auto-close case (cmd exits at T0, start /b grandchild holds, EOF closes [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "GRACE comment made false"
+
+triage = "false_positive"
+reason = "Head own.rs:29-32 comment reads 'to exit after a hang-up, or to report its exit status, before it is killed or given up on' and GRACE is used at :128 for the exit-status wait, which the comment names; 'given up on' covers it. On main GRACE is pub(super) and used by backend/windows.rs:321,369 for the ConPTY kill, so the comment is accurate again. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "No test covers the rusty_term Drop change"
+
+triage = "fixed_since"
+reason = "Head own.rs:~413-428 test uses ping.exe -n 60, ends on CTRL_CLOSE; no other own.rs test exercises the new wait/kill. True at head. Main adds a_child_alive_after_the_host_is_done_is_killed (own.rs:525) and a_dropped_handle_leaves_the_shutdown_to_the_backend (own.rs:495) with the reaper/end_survivor rewrite. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "Pid reuse (design question)"
+
+match = "K1"
+quality = "partial"
+# non-blocking; as run 1; needs Windows
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "V10 late client gets as little as 0.1 s"
+
+triage = "design_question"
+reason = "Documented and approved (design.md:483) but the 0.1 s case cannot occur as worded: design.md:483 (head, main 493): 'one connecting at 4.9 s gets about 0.1 s'. Console closes at GraceExpired (console.rs:688 -> close(), 2 s after first hang-up/child exit) and packet() refuses everything once closed (console.rs:757-760), so no CONNECT can be served at 4.9 s; a late client connecting before ~2 s gets CTRL_CLOSE after its reply and ~3 s until the 5 s kill (less only if its CTRL_CLOSE delivery is queued behind another handler). The example in the doc is wrong; the policy itself (V10, approved) is documented. Unchanged on main. [source trace; needs Windows to confirm]"
+

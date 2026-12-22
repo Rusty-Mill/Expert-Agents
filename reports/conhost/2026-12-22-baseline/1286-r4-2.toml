@@ -1,0 +1,30 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1286-r4"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 2
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "Client whose CONNECT lands in the last turn before grace deadline is never ended"
+
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P3"
+title = "Dead-client CONNECT reply test prints the error without asserting its kind"
+
+triage = "real"
+reason = "tests/condrv.rs:378-379 at head: `let err = done.expect_err(...); eprintln!(...)`, no kind check; unchanged on main. Minor test-strength nit, Windows-only test. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F3"
+severity = "P3"
+title = "No section 10 row for #1259"
+
+triage = "design_question"
+reason = "Same as 1286-r4-1 F6; documented in 5.8/7.3/V9/V10, reviewer says no defect."
+

@@ -1,0 +1,54 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1246-r2"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 2
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Held cooked read starved: pump runs before serve_reads on OutputDrained"
+
+triage = "real"
+reason = "Probe (scratch copy at head, 32000 x U+2500 per WriteConsole, full-drain reader, cooked read plus typed 'x\\r'): reader=full drain -> read never completes in 200 drains; 64 KiB reader -> completes at cycle 11; 16 KiB reader -> cycle 0. Matches report numbers (queue 96000). Head: console.rs Event::OutputDrained does pump() then serve_reads(); main console.rs:847-852 has the identical order (plus resume_input) and the same gate at read.rs:699, so by source trace the stall persists on main (I could not build main's probe offline). Requires sustained large output plus a reader that drains everything per wake, so scheduling-dependent, but design 7.4 claims the read 'goes on when the reader drains'"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "Cooked read with ECHO_INPUT off still writes CR LF"
+
+triage = "real"
+reason = "At head finish_line (read.rs:~535) pushes `newline` whenever line did not end on wakeup; Line::finish (cooked.rs:141-149) always builds the CRLF echo. On main cooked.rs:158-173 finish() now takes `echoing` but only gates utf8.flush; the CRLF suffix is still always pushed and finish_line (main read.rs:745-754) still emits it unconditionally. Conhost parity (readDataCooked echo guard) unverifiable here; the reporter's trace of our code is correct."
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "Echo hold: count/event vs peek disagree"
+
+triage = "fixed_since"
+reason = "Confirmed at head: read.rs:262 returns self.input.len(), read.rs:313 returns no records when echo_held, console.rs sync_input_available uses input.is_empty(); design.md at head has V1-V8 only, nothing recorded. On origin/main this is gone: read.rs ready_records() returns 0 while reads_behind() (echo_held||reads_cut), used by get_number_of_input_events and sync_input_available; design.md:495 records it as V12 ('count, the input event and a NOWAIT peek report no available records until the owed reads resume'). Fixed in d62baed40 'preserve cancelled input and resume held reads safely' or nearby."
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "Echo yields to all client output; needs reserve decision"
+
+triage = "design_question"
+reason = "design.md:628 (main; same row at head :614 area) defines the host reserve as 16 KiB above the 64 KiB client budget with echo stopping past 80 KiB: yielding to client output is the documented policy; the liveness bug is covered by F1."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "Line::new initial high surrogate then typed low half echoes U+FFFD"
+
+triage = "real"
+reason = "cooked.rs Line::new sets utf8: Utf8Units::default() ignoring initial; same on main cooked.rs:50-60. Cosmetic, narrow."
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "7.2 step 4 uses pre-drain queue length"
+
+triage = "real"
+reason = "runtime.rs turn() (head ~500-530) builds View with output_len() before handling OutputDrained then takes plan.input; observation accurate, no defect (echo gate bounds growth). Comment-only suggestion."
+

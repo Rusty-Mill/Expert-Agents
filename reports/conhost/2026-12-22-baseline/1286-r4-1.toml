@@ -1,0 +1,54 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1286-r4"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 1
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Client whose CONNECT lands in the last turn before grace deadline is never ended"
+
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "Design 7.3 says 'Nothing waits on that thread' but wait_shut_down does"
+
+triage = "real"
+reason = "design.md:589 at head (main:602) still says 'Nothing waits on that thread'. runtime.rs Engine::run (~618-628): reap() then shared.set_shut_down(); wait_shut_down (~287) blocks on that latch; the reap doc comment itself says 'only this thread and a caller of OwnPtyMaster::wait_shut_down wait'. Doc-only contradiction, unchanged on main."
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "Retire-race reaper test does not guard its fix"
+
+triage = "real"
+reason = "Probe: copied reaper.rs at f24f50b into scratch, replaced work() with the pre-fix 'self.drain(); self.lock().workers -= 1;' and ran the test: 0 failures in 240 runs (zero-work jobs, tiny window). Claim confirmed (reviewer saw 10/10 pass). Main's reaper.rs adds a join-inline test but retire test is unchanged."
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "Shutdown latch skipped on engine-start-failure and engine panic paths"
+
+triage = "real"
+reason = "runtime.rs start() (~528-540) only server.close()+shared.close() on send failure; Engine::run sets the latch only at its end (~628), a panic skips it. Real but practically unreachable and degrades to the bounded 6 s fallback."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "New Win32 admission lacks Dottius co-sign"
+
+triage = "design_question"
+reason = "design.md:588/900 (main 601/915) states 'a new D2 admission, proposed on #1286 and co-signed by Nano, Dottius's co-sign pending' - a documented governance state, not a code defect."
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "No section 10 row for #1259"
+
+triage = "design_question"
+reason = "Reviewer's own conclusion is not a defect; work is recorded in 5.8/7.3/V9/V10/11 (design.md:359,482-483,589). Nothing to fix."
+

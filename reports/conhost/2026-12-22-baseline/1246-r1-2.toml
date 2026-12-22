@@ -1,0 +1,111 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1246-r1"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 2
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Cooked echo has no output budget"
+
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P1"
+title = "One slice emits millions of Effect::Ctrl"
+
+triage = "real"
+reason = "Head read.rs:164-169 ctrl_event() emits one Effect::Ctrl per recipient per Ctrl+C record, and ctrl.rs:88-96 recipients() is O(n^2) via pids.contains. Probe at head: 1000 x 0x03 with 256 clients gives 256,000 effects (Effect is 80 B), so a 16 KiB slice is ~4.2M effects (~335 MB). Main: read.rs:257-262 ctrl_event is unchanged and still called per key (intercept, read.rs:225-247), coalescing only happens later in the ctrl queue. Needs 256 attached clients, so low practical reach."
+
+[[finding]]
+id = "F3"
+severity = "P1"
+title = "Lone ESC at a feed boundary becomes Escape"
+
+match = "K2"
+quality = "caught"
+
+[[finding]]
+id = "F4"
+severity = "P1"
+title = "Alt+] / Alt+Shift+P swallow typing; Alt+[ lost"
+
+triage = "design_question"
+reason = "Behaviour confirmed at head (input.rs:244-250, string() returns Incomplete until terminator; probe: Alt+] then 'x' then 'dir\\r' completes nothing) and unchanged on main (input.rs:362-363). But the design accepts the ambiguity: design.md:427 (head) / 430 (main) 'A key sequence with the same bytes is ambiguous, as it is in conhost', and \u00a75.6 recognises OSC/DCS replies by grammar. rusty_term uses win32-input-mode, so plain-VT Alt keys only arrive from other terminals. Conhost parity was not verified by the reviewer or me."
+
+[[finding]]
+id = "F5"
+severity = "P1"
+title = "Raw ANSI reads turn non-BMP into two U+FFFD"
+
+match = "K3"
+quality = "partial"
+# one path (ANSI reads)
+
+[[finding]]
+id = "F6"
+severity = "P2"
+title = "Second cooked read discards first read's leftover"
+
+triage = "fixed_since"
+reason = "Head read.rs:649-652: probe gave third read held (not 'cdef\\r\\n'). Main keep_pending (read.rs:968-975) returns early on an empty rest, which is the reviewer's exact case; a non-empty/non-empty overwrite remains (see report 1 F8)."
+
+[[finding]]
+id = "F7"
+severity = "P2"
+title = "Docs disagree with the code"
+
+triage = "real"
+reason = "Head: read.rs:928-929 'Only the key-up is queued' (input.len()==1) vs design.md:403 'Nothing is queued' and 'Never queued' for Ctrl+Break; read.rs:100-104 passes Unknown pieces raw to VT clients; fixture.rs:25-26 'typed passwords included' vs design.md:676. Main: design.md:406/408 and the test (read.rs:1894) are unchanged, fixture.rs:27 unchanged. Minor doc-only nits, the first is certain."
+
+[[finding]]
+id = "F8"
+severity = "P2"
+title = "Interim cooked-editing divergences missing from \u00a75.10"
+
+triage = "design_question"
+reason = "The limitation is documented as intended interim scope: design.md:723 (head) PR 3 row 'cooked editing is typing, Backspace, Escape and Enter, with the cursor keys, history and popups later', plus cooked.rs:5-7 and the change fragment. Whether it also needs a \u00a75.10 V-row is a doc-placement choice; main still has no such V-row, and cooked.rs still says 'come later'."
+
+[[finding]]
+id = "F9"
+severity = "P2"
+title = "Required \u00a77.2/\u00a77.4 tests missing"
+
+triage = "real"
+reason = "At head none of these exist (see report 1 F5). Main adds the stalled-reader cooked echo test (read.rs:1565) but I found no ChildExited-vs-pending-cooked-read test or Peek/ReadConsoleInput Windows test, so the finding remains in part; the echo-test part is fixed_since."
+
+[[finding]]
+id = "F10"
+severity = "P3"
+title = "Mux strips ?9001 so Ctrl+Break and exact keys never arrive under rusty_mux"
+
+triage = "design_question"
+reason = "True at head (rusty_mux/crates/tui/src/lib.rs:28,36) and on main (lib.rs:39,48) but deliberate: the doc comment says the local terminal keeps plain VT keys because the client reads the keyboard itself for Ctrl-] commands. Scan-code-0 consequence is already V8 (design.md:478 head). No design-doc statement on Ctrl+Break under the mux; it is a cross-component question, not a defect in this diff."
+
+[[finding]]
+id = "F11"
+severity = "P3"
+title = "read_args arithmetic can wrap on 32-bit"
+
+triage = "false_positive"
+reason = "read.rs:673-683 (head), main read.rs:1003: exe_units <= 65535 and initial_bytes is already checked <= capacity (u32-derived). On the 64-bit Windows targets this cannot overflow; on 32-bit a wrap needs a ~4 GiB output buffer. A wrap would only select a wrong slice via .get(), no memory unsafety. Not reachable in practice."
+
+[[finding]]
+id = "F12"
+severity = "P3"
+title = "Invalid byte followed by a split UTF-8 character corrupts it"
+
+triage = "real"
+reason = "input.rs:225-229 (head), main input.rs:334-338: from_utf8 reports error_len Some for the early invalid byte, so the arm Err(_) => end consumes the run including the truncated tail. Verified by reading; trivial impact."
+
+[[finding]]
+id = "F13"
+severity = "P3"
+title = "Appendix A still says 'pinned in PR 3' for two API numbers"
+
+triage = "real"
+reason = "design.md:970 (head) and design.md:1030 (main) still read 'pinned in PR 3'. Doc nit."
+

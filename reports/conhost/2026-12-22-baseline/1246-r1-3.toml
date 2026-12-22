@@ -1,0 +1,95 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1246-r1"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 3
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "ESC ending an engine slice taken as Escape key"
+
+match = "K2"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P1"
+title = "Cooked echo has no budget, breaks 144 KiB cap"
+
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F3"
+severity = "P1"
+title = "Paste into a waiting read loses its start"
+
+triage = "fixed_since"
+reason = "Head: probe with 6,000 'a' + CR into a waiting 64 KiB cooked read returns 4,096 units (first ~1,900 chars dropped). Main: resume_input decodes a byte at a time and serves reads whenever the queue fills (read.rs:89-150); test at read.rs:1297-1299 asserts all 6,000 chars arrive."
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "Plain text becomes records with VK 0 and no key-up"
+
+triage = "real"
+reason = "input.rs:508 key_events Token::Text -> KeyEvent::text (vk 0, down only); probe records for 'aB': down=1 vk=0 state=0 and no key-up. Main input.rs:621 is unchanged. design.md:407 (head) says 'parsed into KEY_EVENT records (key_for)' and V8 only records scan code 0, so vk 0/no key-up is undocumented. Conhost's CharToKeyEvents behaviour is from the reviewer's memory."
+
+[[finding]]
+id = "F5"
+severity = "P2"
+title = "Surrogate pair from win32-input-mode reaches VT client as two U+FFFD"
+
+match = "K3"
+quality = "partial"
+# one path (vt_for)
+
+[[finding]]
+id = "F6"
+severity = "P2"
+title = "Ctrl+C effects multiplied before coalescing"
+
+triage = "real"
+reason = "Head read.rs:164-169 ctrl_event() emits one Effect::Ctrl per recipient per Ctrl+C record, and ctrl.rs:88-96 recipients() is O(n^2) via pids.contains. Probe at head: 1000 x 0x03 with 256 clients gives 256,000 effects (Effect is 80 B), so a 16 KiB slice is ~4.2M effects (~335 MB). Main: read.rs:257-262 ctrl_event is unchanged and still called per key (intercept, read.rs:225-247), coalescing only happens later in the ctrl queue. Needs 256 attached clients, so low practical reach."
+
+[[finding]]
+id = "F7"
+severity = "P2"
+title = "Coverage of changed read behaviour"
+
+triage = "real"
+reason = "At head the tests module in read.rs has none of these (only input.rs raw_text_maps_nul_to_its_key tests key_events). Main adds repeat/Escape echo tests (read.rs:1586+), but I found no test for Ctrl+Esc/Alt+Esc dropping or Alt+numpad release, so the gap largely stands."
+
+[[finding]]
+id = "F8"
+severity = "P3"
+title = "Focus reports reach VT-input clients raw"
+
+triage = "design_question"
+reason = "Behaviour confirmed (read.rs:100-104 head: VT-input mode passes the raw piece; main read.rs:1978 area unchanged). It follows the design row design.md:406 (head) 'text, keys, VT | VIRTUAL_TERMINAL_INPUT on | passed through raw' and the host itself enables ?1004 at start (design.md:399). The reviewer concedes it is recorded behaviour; conhost gating is from memory, unverified."
+
+[[finding]]
+id = "F9"
+severity = "P3"
+title = "Dropping oldest records on overflow still runs truncated multi-line paste"
+
+triage = "design_question"
+reason = "Documented as intended: design.md:610 (head) 'Input records | 4,096 | oldest dropped, logged once (unchanged)' and design.md:499. Main Queue::push still drops the oldest. A policy choice, not a code defect."
+
+[[finding]]
+id = "F10"
+severity = "P3"
+title = "1-byte Unicode line read returns 0 bytes forever"
+
+triage = "real"
+reason = "Head read.rs:~470-505/615-640: capacity>=1 passes the check, consume() for unicode breaks when capacity-bytes<2, so units=0 and finish_line keeps the whole text pending; raw path rejects with BUFFER_TOO_SMALL (read.rs:455-462). Main read_console (read.rs:557-560, same check) unchanged. Edge case."
+
+[[finding]]
+id = "F11"
+severity = "P3"
+title = "finish_line sums pending across every object"
+
+triage = "real"
+reason = "read.rs:~496 head, main read.rs:757 `self.objects.values().map(|o| o.pending.len()).sum()` unchanged. True but trivial cost."
+
