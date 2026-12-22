@@ -8,6 +8,9 @@
       Rewrite codex.md from the finished prompt.md.
   python -m orchestrator route <owner/repo> (<file>... | --pr N)
       Print the reviewers whose expert.toml `paths` match the changed files, one per line.
+  python -m orchestrator review <owner/repo>#<pr> --model M [--reviewer N] [--engine codex|claude]
+      Run the routed (or named) reviewer read-only at the PR's pinned head, log it in the ledger,
+      print findings for a PR comment. Never posts, approves or merges.
   python -m orchestrator check <expert-dir> [--cases DIR] [--target <clone>]
       Refuse an expert with TODOs, mismatched sections or a leaked answer-key PR.
 """
@@ -25,7 +28,9 @@ from bench.scorer.load import load_case
 from bench.scorer.model import BenchError, Case
 
 from . import check as checks
+from . import ledger
 from . import mine as mining
+from . import review as reviewing
 from . import route as routing
 from . import template
 
@@ -85,6 +90,35 @@ def route(args: argparse.Namespace) -> int:
     for name in routing.reviewers(table, args.repo, files):
         print(name)
     return 0
+
+
+def review(args: argparse.Namespace) -> int:
+    """Pin the head, run each reviewer once per head, print comments. 1 if any review failed."""
+    repo, pr = reviewing.parse_target(args.target)
+    base, head = reviewing.pr_shas(repo, pr)
+    names = [args.reviewer] if args.reviewer else _routed(repo, pr)
+    if not names:
+        raise ValueError(f"no reviewer routes {repo}#{pr}; name one with --reviewer")
+    path = args.ledger or ledger.default_path()
+    bad = 0
+    for name in names:
+        prompt = EXPERTS / name / "codex.md"
+        if not prompt.is_file():
+            raise ValueError(f"no reviewer {name!r}: {prompt} is missing")
+        job = reviewing.Job(repo, pr, base, head, name, args.engine, args.model,
+                            args.clone.resolve(), prompt.read_text(), args.timeout)
+        row = reviewing.dispatch(job, path)
+        if row is None:
+            print(f"skip {name}: already dispatched or completed at {head[:12]} (see {path})", file=sys.stderr)
+            continue
+        bad += row.state != "completed"
+        print(reviewing.comment(row))
+    return 1 if bad else 0
+
+
+def _routed(repo: str, pr: int) -> list[str]:
+    table = routing.routes([_toml(d / "expert.toml") for d in sorted(EXPERTS.iterdir()) if d.is_dir()])
+    return routing.reviewers(table, repo, pr_files(repo, pr))
 
 
 def pr_files(repo: str, pr: int) -> list[str]:
@@ -162,6 +196,15 @@ def _parser() -> argparse.ArgumentParser:
     r.add_argument("repo", help="OWNER/REPO the change is in")
     r.add_argument("files", nargs="*", help="changed paths, relative to the repo root")
     r.add_argument("--pr", type=int, help="read the changed files from this PR with gh")
+    v = sub.add_parser("review", help="run a reviewer on a PR's pinned head and log it")
+    v.set_defaults(command=review)
+    v.add_argument("target", help="OWNER/REPO#PR")
+    v.add_argument("--model", required=True, help="model id, e.g. claude-opus-5-5; no default")
+    v.add_argument("--reviewer", help="expert name; default: routed from the changed files")
+    v.add_argument("--engine", choices=("codex", "claude"), default="codex")
+    v.add_argument("--clone", type=Path, default=Path("."), help="a local clone of the target repo")
+    v.add_argument("--ledger", type=Path, help="default $EXPERT_AGENTS_LEDGER or ~/.expert-agents/ledger.jsonl")
+    v.add_argument("--timeout", type=int, default=3600, help="seconds per reviewer")
     c = sub.add_parser("check", help="refuse an expert that is not ready to bench")
     c.set_defaults(command=check)
     c.add_argument("expert", type=Path, help="experts/<name>, or a variant directory")
