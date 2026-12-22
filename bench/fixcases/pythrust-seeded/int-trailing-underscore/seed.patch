@@ -1,0 +1,14 @@
+diff --git a/crates/pythrust-compiler/src/interp/builtins.rs b/crates/pythrust-compiler/src/interp/builtins.rs
+index fafc3cc..6959d5d 100644
+--- a/crates/pythrust-compiler/src/interp/builtins.rs
++++ b/crates/pythrust-compiler/src/interp/builtins.rs
+@@ -555,8 +555,7 @@ fn strip_underscores(s: &str) -> Option<String> {
+     let valid = bytes.iter().enumerate().all(|(i, b)| {
+         *b != b'_'
+             || (i > 0
+-                && bytes[i - 1].is_ascii_digit()
+-                && bytes.get(i + 1).is_some_and(u8::is_ascii_digit))
++                && bytes[i - 1].is_ascii_digit())
+     });
+     valid.then(|| s.replace('_', ""))
+ }

@@ -1,0 +1,13 @@
+diff --git a/crates/pythrust-compiler/src/interp/builtins.rs b/crates/pythrust-compiler/src/interp/builtins.rs
+index fafc3cc..e5dfeb2 100644
+--- a/crates/pythrust-compiler/src/interp/builtins.rs
++++ b/crates/pythrust-compiler/src/interp/builtins.rs
+@@ -498,7 +498,7 @@ fn float_to_int<'m>(f: f64, span: Span) -> Result<Value<'m>> {
+     }
+     // Exactly the floats in [-2**63, 2**63) truncate into i64.
+     let limit = 9_223_372_036_854_775_808.0;
+-    if !(-limit..limit).contains(&f) {
++    if !(-limit..=limit).contains(&f) {
+         return Err(rt_err(
+             span,
+             "OverflowError: float too large to convert to int".to_string(),

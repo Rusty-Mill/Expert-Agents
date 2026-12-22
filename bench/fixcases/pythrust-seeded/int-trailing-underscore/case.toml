@@ -1,0 +1,15 @@
+developer = "pythrust"
+repo = "baileyrd/PythRust"
+fix = "5f1f399a140b0e4034d7516dfd6e58a33519bb18"
+base = "5062b6847695edbb826f315caa54fb2562b7c8f3"
+source = "seeded: blind bug in code the developer prompt never names"
+seed = "seed.patch"
+held_back = ["crates/pythrust-compiler/tests/heldback_int_trailing_underscore.rs"]
+test = ["cargo", "test", "--locked", "-p", "pythrust-compiler", "--test", "heldback_int_trailing_underscore"]
+task = """
+Bug: in pythrust, `int()` of a string accepts an underscore that CPython refuses. `int("1_000")` is 1000, but `int("12_")` must raise `ValueError` (an underscore sits between two digits only).
+
+Repro: `try: print(int("12_"))` under `pythrust run` prints `12`; CPython 3.13 raises `ValueError`.
+
+Expected: `run` matches CPython 3.13, and the `ValueError` is catchable. Fix it in `crates/pythrust-compiler`.
+"""

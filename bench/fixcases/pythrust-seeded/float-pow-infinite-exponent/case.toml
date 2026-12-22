@@ -1,0 +1,15 @@
+developer = "pythrust"
+repo = "baileyrd/PythRust"
+fix = "5f1f399a140b0e4034d7516dfd6e58a33519bb18"
+base = "7e6c4c61cd616fb127100c89d8f4ca6e3dd34699"
+source = "seeded: blind bug in code the developer prompt never names"
+seed = "seed.patch"
+held_back = ["crates/pythrust-compiler/tests/heldback_float_pow_infinite_exponent.rs"]
+test = ["cargo", "test", "--locked", "-p", "pythrust-compiler", "--test", "heldback_float_pow_infinite_exponent"]
+task = """
+Bug: in pythrust, `float ** float` with an infinite exponent stops with an OverflowError. CPython returns the infinity: `2.0 ** float("inf")` is `inf` and `0.5 ** float("-inf")` is `inf`. The overflow error is for a finite base and exponent whose result is too large.
+
+Repro: `print(2.0 ** float("inf"))` under `pythrust run` stops with `OverflowError: numerical result out of range`; CPython 3.13 prints `inf`.
+
+Expected: `run` matches CPython 3.13, and a finite overflow still stops. Fix it in `crates/pythrust-compiler`.
+"""
