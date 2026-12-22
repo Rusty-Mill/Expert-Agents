@@ -28,6 +28,7 @@ class Fake:
         self.tree_head, self.dirty, self.live_base, self.write_out = HEAD, "", BASE, True
         self.calls: list[list[str]] = []
         self.stdin: list[str] = []
+        self.env: list[dict[str, str]] = []
 
     def __call__(self, args: list[str], **kw) -> subprocess.CompletedProcess:
         self.calls.append(args)
@@ -39,6 +40,7 @@ class Fake:
             return cp((self.fetched if "FETCH_HEAD" in args else self.tree_head) + "\n")
         if args[0] in ("codex", "claude"):
             self.stdin.append(kw["input"])
+            self.env.append(kw["env"])
             if args[0] == "codex" and self.write_out:
                 Path(args[args.index("--output-last-message") + 1]).write_text(self.text)
             return cp(self.text, self.code, "boom" if self.code else "")
@@ -107,6 +109,18 @@ class DispatchTest(unittest.TestCase):
         run = Fake()
         run.write_out = False
         self.assertEqual(review.dispatch(job(), self.path, run).state, "failed")
+
+    def test_reviewer_gets_no_github_credentials(self) -> None:
+        run = Fake()
+        secrets = {"GH_TOKEN": "x", "GITHUB_TOKEN": "x", "GH_ENTERPRISE_TOKEN": "x",
+                   "GITHUB_PAT": "x", "SSH_AUTH_SOCK": "/s", "OPENAI_API_KEY": "model"}
+        with mock.patch.dict("os.environ", secrets):
+            review.dispatch(job(), self.path, run)
+        env = run.env[0]
+        self.assertFalse([k for k in env if k.startswith(("GH_TOKEN", "GITHUB_", "GH_ENT")) or k == "SSH_AUTH_SOCK"])
+        self.assertEqual(env["OPENAI_API_KEY"], "model")
+        self.assertEqual(env["GIT_CONFIG_GLOBAL"], "/dev/null")
+        self.assertIn("gh-empty", env["GH_CONFIG_DIR"])
 
     def test_same_key_is_not_dispatched_twice(self) -> None:
         review.dispatch(job(), self.path, Fake())

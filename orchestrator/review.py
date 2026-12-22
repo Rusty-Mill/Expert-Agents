@@ -6,6 +6,7 @@ I/O goes through `Sh`, so tests pass a fake. Never posts to GitHub, approves or 
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -73,6 +74,16 @@ def fill(prompt: str, job: Job, prior: str) -> str:
     return out
 
 
+def reviewer_env(environ: dict[str, str], empty_dir: Path) -> dict[str, str]:
+    """The reviewer's environment: no GitHub credentials, so it cannot write to GitHub. Drops
+    GH_*/GITHUB_* and SSH agent variables, points gh and git config at an empty directory and
+    disables git prompts. Model credentials (OPENAI_*, ANTHROPIC_*, HOME) stay."""
+    keep = {k: v for k, v in environ.items()
+            if not k.startswith(("GH_", "GITHUB_")) and k not in ("SSH_AUTH_SOCK", "GIT_ASKPASS", "SSH_ASKPASS")}
+    return keep | {"GH_CONFIG_DIR": str(empty_dir), "GIT_CONFIG_GLOBAL": "/dev/null",
+                   "GIT_CONFIG_SYSTEM": "/dev/null", "GIT_TERMINAL_PROMPT": "0"}
+
+
 def command(job: Job, worktree: Path, out: Path) -> list[str]:
     if job.engine == "codex":
         return ["codex", "exec", "-m", job.model, "-C", str(worktree), "-s", "workspace-write",
@@ -108,7 +119,8 @@ def execute(job: Job, prior: str, run: Sh = sh) -> tuple[str, str]:
             raise ValueError(f"git worktree add failed: {added.stderr.strip()}")
         try:
             done = run(command(job, tree, out), input=fill(job.prompt, job, prior),
-                       cwd=tree, timeout=job.timeout)
+                       cwd=tree, timeout=job.timeout,
+                       env=reviewer_env(dict(os.environ), Path(tmp) / "gh-empty"))
             if job.engine == "codex":  # the result file is the artifact; stdout is diagnostics
                 text = out.read_text() if out.is_file() else ""
             else:

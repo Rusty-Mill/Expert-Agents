@@ -19,6 +19,8 @@ scratch worktree of `--clone` (default `.`, a clone of the target) and refuses i
 pinned head, passes the previous head's findings, runs the reviewer read-only, re-reads the head
 (moved: `stale`), appends the ledger rows and prints a PR comment ending with the footer and
 "covers head <sha> only". It never posts, approves or merges; step 5 (evaluate) stays with you.
+The reviewer subprocess gets no GitHub credentials (`GH_*`, `GITHUB_*`, SSH agent dropped; gh and git
+config emptied). Follow-up, not built: a hashed receipt of each ledger row.
 A key already dispatched or completed against the same base is skipped. A review fails if the
 reviewer changed tracked files in the worktree, the output lacks the exact repo, PR, base and head,
 or codex wrote no result file; it goes stale if base or head moved. Exit 1 if any review failed or went stale.
