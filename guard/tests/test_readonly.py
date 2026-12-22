@@ -114,6 +114,27 @@ class VerdictTest(unittest.TestCase):
             self.assertIn(why, reason, command)
 
 
+class FailClosedTest(unittest.TestCase):
+    def test_deep_nesting_is_blocked(self) -> None:
+        self.assertIn("nested", verdict("eval " * 12 + "echo ok") or "")
+        self.assertIn("nested", verdict('sh -c "' + "eval " * 12 + 'echo ok"') or "")
+
+    def test_oversized_command_is_blocked(self) -> None:
+        self.assertIn("longer", verdict("echo " + "a" * 30_000) or "")
+
+    def test_incomplete_syntax_is_blocked(self) -> None:
+        for command in ["echo 'open", 'echo "open', "sh -c", "bash -c 'echo \"open'"]:
+            self.assertIsNotNone(verdict(command), command)
+
+    def test_unexpected_error_exits_2(self) -> None:
+        from unittest import mock
+
+        with mock.patch("guard.readonly.verdict", side_effect=RecursionError):
+            status, message = main(json.dumps({"tool_input": {"command": "ls"}}))
+        self.assertEqual(status, 2)
+        self.assertIn("internal error", message)
+
+
 class HookTest(unittest.TestCase):
     def call(self, payload: object) -> tuple[int, str]:
         return main(json.dumps(payload))
