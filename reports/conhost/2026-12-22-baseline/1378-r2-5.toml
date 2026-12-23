@@ -1,0 +1,62 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1378-r2"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 5
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "sync.rs missing from THIRD_PARTY_NOTICES"
+
+triage = "real"
+reason = "Confirmed: THIRD_PARTY_NOTICES.md at head and at main f5f9ea9 has no 'sync' entry (list covers msg.rs, console.rs, input.rs, cooked.rs, ctrl.rs, read.rs, screen.rs/output.rs only); sync.rs:20-26 has the citation and header. cells.rs and codepage.rs are also unlisted (pre-existing)."
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "500 ms cursor deadline untested in runtime"
+
+triage = "real"
+reason = "runtime.rs:574-575,686-688,721-724,992 at head (same at main f5f9ea9 584-585,696-698,731-733,1006); git grep shows no test referencing cursor_until/CursorWaitExpired in runtime or own_pty.rs and no fixture uses await-cursor/cursor-wait-expired. Code reads correct on trace, so this is a coverage gap not a behavioural bug. Still true on main."
+
+[[finding]]
+id = "F3"
+severity = "P3"
+title = "Late CPR credited to a newer DSR"
+
+triage = "real"
+reason = "Traced at head sync.rs:114-135,155-161: Asked{at} is overwritten by send_dsr, nothing remembers DSR1 is unanswered; CPR1 arrives with resized=false and emitted()==at so place_cursor applies stale position, DSR2's real CPR then arrives outside a wait and becomes input. Needs a >500ms-late terminal reply plus resize in the wait; narrow but the code's own stated invariant (sync.rs:14-18, design.md:455 'CPR applied only when nothing emitted after its DSR') is broken. Main f5f9ea9 sync.rs only adds resized_in_wait; no outstanding-query counting, so unchanged. design.md:455 says 'first CSI R during wait is the answer' (conhost-like), so partially by design, but the mismatch with the 'answer may pr"
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "Late CPR outside wait delivered as key"
+
+triage = "design_question"
+reason = "design.md:457 'A CPR outside a wait is input, as before'."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "design \u00a77.2 loop does not mention cursor wait/admission gate"
+
+triage = "real"
+reason = "design.md at head and main: \u00a77.2 line ~551 'armed once, and no wake or event moves it', loop steps 1/5 omit cursor wait; \u00a77.4 line 638 'Waiting calls (reads and parked writes together)'; line 656 rule. grep for held_info/awaited in design.md finds nothing. console.rs:802-803 waiting() includes held_info(). Main's design.md diff vs head only touches Phase B text, so still true."
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "\u00a75.7 'Further calls are held behind it' only occurs in core tests"
+
+triage = "real"
+reason = "design.md \u00a75.7 line 453; sched read_admitted false while awaiting_cursor, so only core-level tests can hold several. Wording nit; harmless."
+
+[[finding]]
+id = "F7"
+severity = "P3"
+title = "K1 fixed"
+
+triage = "false_positive"
+reason = "[claim about the prior finding] Overstated. Core timeout path is fixed (sync.rs:126-136), but at head send_dsr resets resized:false on a stale-CPR re-ask, so resize->SBI->resize->stale CPR->timeout still ends Clean and forgets the resize (see r3 F1, traced at sync.rs:114,130-134,155-161). Fixed only later on main by resized_in_wait (sync.rs on f5f9ea9 plus test a_retry_keeps_the_resize_for_the_timeout). The reviewer's tested scenario passes, but 'resolved' is incomplete."
+

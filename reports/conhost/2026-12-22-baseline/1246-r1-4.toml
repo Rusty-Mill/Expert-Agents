@@ -1,0 +1,87 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1246-r1"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 4
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Cooked-read echo breaks the 144 KiB cap"
+
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P1"
+title = "Backspace echo wrong across wrapped row and wide characters"
+
+triage = "real"
+reason = "Head cooked.rs:109 always emits one '\\x08 \\x08' per unit. Main: wide characters fixed (cooked.rs ~135-146 loops by rusty_term_core::char_width), but wrapped rows remain and the code says so: 'Preserve the existing one-column erase until the full tab and wrapped-line layout work (#1256)'. I did not run the rusty_term_core probe; the BS-at-column-0 behaviour is as the reviewer states (parser.rs saturating_sub). Wrap part persists on main."
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "Raw ANSI reads turn surrogate pair into two U+FFFD"
+
+match = "K3"
+quality = "partial"
+# one path (ANSI reads); K2 not raised
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "Ctrl+Z on Unicode read checks only the low byte"
+
+triage = "real"
+reason = "read.rs:700 at head (chars_reply: ctrl_z && bytes.first()==Some(&0x1a)); unchanged on main (read.rs:1022). For a Unicode read bytes are UTF-16LE, so a first unit with low byte 0x1A (U+041A, U+011A, U+FF1A) is read as Ctrl+Z. Probe at head: ReadConsoleW with ProcessControlZ set and input '\u041a\u043e\u0442\\r' returns information=0. Whether kernelbase sets the flag on ReadConsoleW is unconfirmed, but the code defect holds."
+
+[[finding]]
+id = "F5"
+severity = "P2"
+title = "Unicode GetConsoleInput served the ANSI record cache"
+
+triage = "real"
+reason = "Head probe: A read of '\u00e9' count 1 returns c3; the next W read returns record ch 0xa9. read_records (read.rs:567-573 head) drains cached_records regardless of `unicode`; consume_cached only clears cached_text. Main read_records (read.rs:861-867) is unchanged in that respect. Contradicts design.md:610-ish 'each read empties them before refilling'. Rare sequence."
+
+[[finding]]
+id = "F6"
+severity = "P2"
+title = "Cooked echo sends typed control characters raw"
+
+triage = "real"
+reason = "Head probe: typing a,^G,^N,^L,b echoes 61 07 0e 0c 62 (cooked.rs:78-81 pushes the unit as-is). Main cooked.rs char() still pushes every non-edit unit via utf8.push with no ^X conversion, and echo goes out via screen.host raw. The conhost '^G' behaviour is from the reviewer's/my memory, unverified; the raw-byte mechanism is certain."
+
+[[finding]]
+id = "F7"
+severity = "P2"
+title = "Input-available event untested on Windows"
+
+triage = "real"
+reason = "Head tests/own_pty.rs has hang_up_closes_the_console_and_releases_waiters but no Peek/ReadConsoleInput input-event test; the core test the_input_event_always_matches_the_queue exists. Main tests/*.rs also has no Peek/Read loop (only the conhost_probe example calls them)."
+
+[[finding]]
+id = "F8"
+severity = "P3"
+title = "Pastes over 4,096 characters lose data even with a reader waiting"
+
+triage = "fixed_since"
+reason = "Head probe: 4,096 units returned. Main: resume_input serves reads as the queue fills; test read.rs:1297-1299 returns all 6,000 characters."
+
+[[finding]]
+id = "F9"
+severity = "P3"
+title = "Ctrl test with stalled worker only covered at queue level"
+
+triage = "real"
+reason = "Coverage observation: at head ctrl.rs duplicates_coalesce_and_the_queue_is_bounded tests only the queue; no engine-level stalled-worker test. Not rechecked on main in detail; low value."
+
+[[finding]]
+id = "F10"
+severity = "P3"
+title = "Over-4 KiB terminal reply tail read as typed text"
+
+triage = "design_question"
+reason = "Matches design.md:634 (head) 'Unfinished input escape sequence | 4,096 bytes | given up as an unknown sequence and dropped'; the bytes after the cut are then ordinary input by construction (input.rs decoder.feed MAX_PENDING path, unchanged on main input.rs:303-309)."
+

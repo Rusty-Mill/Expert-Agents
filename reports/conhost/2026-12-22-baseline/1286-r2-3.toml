@@ -1,0 +1,79 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1286-r2"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 3
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Drop no longer kills still-running direct child after host panic/engine error/unattached child"
+
+match = "K2"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "'process exits right after' rationale false; Drop blocks GUI thread mid-session"
+
+triage = "fixed_since"
+reason = "Head own.rs:143-156 calls wait_shut_down(SHUTDOWN=6 s) inline; Engine::reap (runtime.rs:632-642) sleeps until kill_at before setting the latch (runtime.rs:623), so the latch is not set before ~5 s when a client is doomed. Drop is reached from gui window close_pane/close_tab_at on the event loop (reviewers cite window.rs:1245/1261; Pane.writer owns the handle). Trace sound; multi-tab multiples follow. Main: own.rs:176-190 Drop returns at once and queues shut_down on backend/reaper.rs (bounded worker pool; OwnBackend's Drop joins before exit), design.md:359 updated, test a_dropped_handle_leaves_the_shutdown_to_the_backend. The sentence 'Nothing waits on that thread' is true at head as a stale  [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "console.rs comment states the pid-pinning assumption the PR disproved"
+
+triage = "fixed_since"
+reason = "Head console.rs:190-194 comment as quoted, and head design.md:588 says the assumption is false: true contradiction. Main console.rs:207-209 rewrites it: \"ConDrv doesn't keep a waiting client referenced... pid alone may by then name another process\". [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "No test covers rusty_term Drop change"
+
+triage = "fixed_since"
+reason = "Head own.rs:~413-428 test uses ping.exe -n 60, ends on CTRL_CLOSE; no other own.rs test exercises the new wait/kill. True at head. Main adds a_child_alive_after_the_host_is_done_is_killed (own.rs:525) and a_dropped_handle_leaves_the_shutdown_to_the_backend (own.rs:495) with the reaper/end_survivor rewrite. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "3 s GUI freeze design question / wait only at process exit"
+
+triage = "fixed_since"
+reason = "Head own.rs:143-156 calls wait_shut_down(SHUTDOWN=6 s) inline; Engine::reap (runtime.rs:632-642) sleeps until kill_at before setting the latch (runtime.rs:623), so the latch is not set before ~5 s when a client is doomed. Drop is reached from gui window close_pane/close_tab_at on the event loop (reviewers cite window.rs:1245/1261; Pane.writer owns the handle). Trace sound; multi-tab multiples follow. Main: own.rs:176-190 Drop returns at once and queues shut_down on backend/reaper.rs (bounded worker pool; OwnBackend's Drop joins before exit), design.md:359 updated, test a_dropped_handle_leaves_the_shutdown_to_the_backend. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "pid reuse window"
+
+match = "K1"
+quality = "partial"
+# non-blocking; as run 1; needs Windows
+
+[[finding]]
+id = "F7"
+severity = "P3"
+title = "D3 approval pending"
+
+triage = "design_question"
+reason = "Process/approval status documented in design.md:900 ('D3 review is Dottius's'); not a code defect. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F8"
+severity = "P3"
+title = "Latch not set from drop guard / engine-gone branch"
+
+triage = "real"
+reason = "Head runtime.rs:534-538 and 613-624 confirmed: only run() sets the latch (grep: set_shut_down at 307 def, 623, 1199 test). Shared::close (runtime.rs ~396 on main) = set_eof/set_exited/close_lanes, no latch. On main the same code is at runtime.rs:548-559 (start branch unchanged) and 669. Still absent on main. Impact is only latency (6 s wait, now on a reaper thread; the survivor kill still happens), engine-thread-gone is nearly unreachable. [source trace; needs Windows to confirm]"
+
+[[finding]]
+id = "F9"
+severity = "P3"
+title = "Strengthen/drop single-holder Windows test"
+
+triage = "real"
+reason = "Head tests/own_pty.rs:384-394 bounds are GRACE..KILL_AFTER+1.5 s and exit code CONTROL_C_EXIT. design.md S1 (head lines ~716-730) records, author-reported, that Windows ends a handler still running at ~5 s with 0xC000013A even though the host, not csrss, sent the event, and that base's ctrl worker still delivers queued CTRL_CLOSE after server close. So the source trace says the test passes at base (borderline with the 6.5 s bound). The grandchild test comment (~10 s vs 5 s) does discriminate. Test unchanged on main (own_pty.rs:634-646). Not runnable here. [source trace; needs Windows to confirm]"
+

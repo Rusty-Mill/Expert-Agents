@@ -1,0 +1,8 @@
+expert = "conhost"
+repo = "Rusty-Mill/rusty_mill"
+pr = 1286
+title = "rusty_conhost: end clients still attached at the close grace deadline (#1259)"
+round = 2
+base = "2478d63c4b2a52b8a2d4fcd58eb338f40b8feee7"
+head = "8703b3e42ae7f3bdb407076d1c605bf88ac4e990"
+# Blind: the reviewer gets a worktree at head and the prompt, nothing later.

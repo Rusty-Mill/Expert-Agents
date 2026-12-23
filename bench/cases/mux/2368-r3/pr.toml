@@ -1,0 +1,9 @@
+expert = "mux"
+repo = "Rusty-Mill/rusty_mill"
+pr = 2368
+title = "mux web client: resize, mouse, bracketed paste, cursor keys, scrollback (C15, #284)"
+round = 3
+base = "9cadf2bf1b555164dffa46fbcd4d60a9f14f68dd"
+head = "0d19e4ac16d941306515e1c618dfaec60d8fc275"
+# A re-review: the reviewer gets the prior round's key findings as its prior findings.
+prior = "2368-r2"

@@ -1,0 +1,38 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1246-r3"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 4
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "esc_ends store unbudgeted (up to 512 KiB)"
+
+triage = "real"
+reason = "Confirmed: runtime.rs:101-107,173-176 at head; one u64 push per ESC-ending write, lane cap 64 KiB admits 65,536 one-byte writes, VecDeque keeps capacity. design.md 7.4 table/total (3.3 MiB) has no entry. Still present on main (runtime.rs:114-120,199; design.md has no esc_ends mention), unbounded. Real but low severity: needs a terminal flooding single-ESC writes while input is paused."
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "Design 7.2 loop out of date vs sched::turn"
+
+triage = "real"
+reason = "Confirmed: head design.md:534-545 lists steps 1-8 with no serve-reads and says 'take at most 16 KiB' / 'until = now when steps 2-4 left work'; sched.rs:85-99 and runtime.rs:549-559 have ServeReads between child exit and input and gate input on !reads_ready. On main design.md 7.2 (lines 549-574) is unchanged and still lacks ServeReads, so doc drift persists."
+
+[[finding]]
+id = "F3"
+severity = "P3"
+title = "NOWAIT peek returns 0 records while reads are owed input"
+
+triage = "design_question"
+reason = "Behaviour real at head (read.rs ~402-425 `count==0 || reads_behind()` -> empty). On main it is documented as intended: design.md:495 row V12 'count, the input event and a NOWAIT peek report no available records until the owed reads resume' (added in d62baed40, after head). Head design had no such row."
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "Reply-budget check is conservative"
+
+triage = "real"
+reason = "read.rs:456-460 at head: `built > 0 && built + r.capacity > READ_REPLY_CAP` uses declared capacity; unchanged on main. Correct and by design (bounds worst case); not a defect."
+

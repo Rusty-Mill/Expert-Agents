@@ -1,0 +1,8 @@
+expert = "mux"
+repo = "Rusty-Mill/rusty_mill"
+pr = 2346
+title = "fix(mux): forward listens on a free local port (D1090, #1584)"
+round = 1
+base = "cfcee4801408cc3608fe88d412556a1a19db2438"
+head = "4f50d0af71c76bda94bd15f90bebc6d87efd6178"
+# Blind: the reviewer gets a worktree at head and the prompt, nothing later.

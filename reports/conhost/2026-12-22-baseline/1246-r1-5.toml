@@ -1,0 +1,79 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1246-r1"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 5
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Cooked echo exceeds 144 KiB via repeat counts"
+
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P1"
+title = "Read replies not capped at 1 MiB"
+
+triage = "fixed_since"
+reason = "Head probe: reply 8,388,480 B. Main: READ_REPLY_CAP = 1 MiB (read.rs:36) applied at read.rs:421 and :555 and a per-call read_built budget (read.rs:616-624)."
+
+[[finding]]
+id = "F3"
+severity = "P1"
+title = "Non-BMP characters become U+FFFD U+FFFD (three sites)"
+
+match = "K3"
+quality = "caught"
+# three sites
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "Lone ESC at engine slice boundary becomes Escape"
+
+match = "K2"
+quality = "caught"
+
+[[finding]]
+id = "F5"
+severity = "P2"
+title = "Design says Ctrl+C/Ctrl+Break queue nothing; code queues the key-up"
+
+triage = "real"
+reason = "Head read.rs:141 returns false for key-ups (stored), test read.rs:928-929, synthetic-input.txt 'expect input-available true'. Main: design.md:406/408 still say 'Nothing is queued'/'Never queued'; main read.rs:219 still passes key-ups and the fixture (synthetic-input.txt:6,13,21) still expects true. Which side is right needs a ConPTY probe, but the doc/code disagreement stands."
+
+[[finding]]
+id = "F6"
+severity = "P2"
+title = "Missing tests the design requires"
+
+triage = "real"
+reason = "At head both absent (console.rs:1436-1451 is an idle-console check). Main: the stalled-reader cooked echo test now exists (read.rs:1565), no ChildExited-vs-pending-cooked-read test found, so only the first part is fixed_since."
+
+[[finding]]
+id = "F7"
+severity = "P3"
+title = "Recordings keep typed passwords, contradicting \u00a78.2 sanitiser claim"
+
+triage = "design_question"
+reason = "fixture.rs:25-28 (head; main :27) states the behaviour explicitly ('Output text and terminal input are kept, typed passwords included, so review a recording before committing it'); it is opt-in via an env var. design.md:676 (head)/701 (main) 'scrubs ... user history' is vague and now stale for input; the choice is documented, the reviewer concedes this."
+
+[[finding]]
+id = "F8"
+severity = "P3"
+title = "Concurrent cooked reads: keep_pending overwrites the first's rest"
+
+triage = "real"
+reason = "Head read.rs:649-652 overwrites unconditionally. Main keep_pending (read.rs:968-975) skips only an empty rest; non-empty/non-empty still replaces. Conhost parity unverified."
+
+[[finding]]
+id = "F9"
+severity = "P3"
+title = "Line::char pushes wakeup character without checking the limit"
+
+triage = "real"
+reason = "cooked.rs:66-72 (head) and main cooked.rs:77-83: buffer.push(ch) precedes the limit arm. One unit past reservation, completes in the same attempt, harmless as the reviewer says."
+

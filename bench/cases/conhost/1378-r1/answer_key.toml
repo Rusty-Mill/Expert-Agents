@@ -1,0 +1,36 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/1378#issuecomment-6566909471"
+# Key from Dottius's source-reasoned review; K2 also matches a Codex P2 on the same head.
+
+[[finding]]
+id = "K1"
+severity = "P2"
+title = "A resize during a timed-out cursor wait is forgotten"
+files = [
+  "crates/libs/ui/rusty_conhost/src/console/sync.rs",
+]
+fix = "6e43a7e5545dffdde14076f66caab81ab46b98b7"
+summary = """
+Resize A with a valid screen-buffer-info call emits DSR and arms the 500 ms wait. Resize B
+while waiting marks the wait stale. A's timer expires without a CPR and answer_held_info
+unconditionally sets Clean, so B is forgotten: the next call answers from the diverged host
+model and never asks the terminal. The upstream timeout compares its initial generation so
+it cannot clear a newer resize.
+"""
+caught_if = "Names that the timeout path marks the cursor clean and drops a resize that arrived during the wait, so the next query is not re-asked."
+
+[[finding]]
+id = "K2"
+severity = "P2"
+title = "The cursor query is not ordered behind parked output"
+files = [
+  "crates/libs/ui/rusty_conhost/src/console/sync.rs",
+  "crates/libs/ui/rusty_conhost/src/console/screen.rs",
+]
+fix = "8e315daa34f850e2fe8fa73c95524c9d4f0eb55a"
+summary = """
+screen_buffer_info sends DSR immediately even when a write is parked behind output
+backpressure. After the drain, the parked write advances the host cursor and then the
+earlier CPR is applied, rewinding the host while the terminal has moved past the write.
+Order the query behind pending output or discard a CPR when output went out after its DSR.
+"""
+caught_if = "Names that DSR bypasses a parked write, so a CPR taken before that output is applied after it and the host cursor is wrong."

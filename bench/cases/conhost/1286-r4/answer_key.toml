@@ -1,0 +1,36 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/1286#issuecomment-6543656948"
+# Source-traced by the human review, not executed on Windows by the reviewer; the identity keys
+# rest on ConDrv behaviour the author probed on Windows. A D4 (Windows) run is the check.
+
+[[finding]]
+id = "K1"
+severity = "P2"
+title = "A pending CONNECT escapes the grace-deadline kill"
+files = [
+  "crates/libs/ui/rusty_conhost/src/runtime.rs",
+]
+fix = "bc6ed573a1ee7b3a341f41914ff49572935ef781"
+summary = """
+runtime.rs processes GraceExpired before confirming a joining client. Kill only looks in
+clients, so a late CONNECT served just before the deadline is not killed, and teardown then
+confirms and inserts it after the Kill effects; reap only visits doomed. A late grandchild
+that ignores console errors survives. Confirm a pending connection before the deadline
+kills, or kill it once confirmed, and never terminate an unconfirmed one.
+"""
+caught_if = "Names that a client still joining at the grace deadline is skipped by the kill and survives, with the ordering of Kill versus confirming the connection."
+
+[[finding]]
+id = "K2"
+severity = "P2"
+title = "Cleanup submitted while join runs stays outside its barrier"
+files = [
+  "crates/libs/ui/rusty_term/src/backend/reaper.rs",
+]
+fix = "f47e5eebbd0eea641e2d249a144dbb61e3ec2182"
+summary = """
+reaper.rs sets joined = true before draining and waiting. A concurrent handle drop then
+takes the inline path and never increments in_flight, so join returns while that job still
+owns its shutdown resources. The existing test joins every closer before calling join, so it
+misses the race. Count jobs arriving during the join in the same barrier.
+"""
+caught_if = "Names that a job submitted after the joined flag is set (while join waits) is run inline and not waited for."

@@ -1,0 +1,9 @@
+expert = "conhost"
+repo = "Rusty-Mill/rusty_mill"
+pr = 1286
+title = "rusty_conhost: end clients still attached at the close grace deadline (#1259)"
+round = 3
+base = "2478d63c4b2a52b8a2d4fcd58eb338f40b8feee7"
+head = "0ce71b34538a70c4fe5a334d2adb787dbe9b30b6"
+# A re-review: the reviewer gets the prior round's key findings as its prior findings.
+prior = "1286-r2"

@@ -1,0 +1,39 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1246-r3"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 2
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Input after an Escape stuck until another wake"
+
+match = "K1"
+quality = "caught"
+# leftover input after an ESC cut with poll decided before the cut
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "Docs vs code: esc_ends memory, reply memory, engine loop"
+
+triage = "real"
+reason = "Parts confirmed: (a) esc_ends 512 KiB unbudgeted (runtime.rs:101-107,173-176; main still unbounded and undocumented); (b) reply-held overlap real though the 'ignores reads_behind' path can reply up to the read capacity (<=1 MiB), not just 64 KiB; (c) design.md 7.2 lacks ServeReads at head and on main (lines 549-574). All three persist on main."
+
+[[finding]]
+id = "F3"
+severity = "P3"
+title = "NOWAIT peek returns 0 records while reads are owed input"
+
+triage = "design_question"
+reason = "Behaviour real at head (read.rs ~402-425 `count==0 || reads_behind()` -> empty). On main it is documented as intended: design.md:495 row V12 'count, the input event and a NOWAIT peek report no available records until the owed reads resume' (added in d62baed40, after head). Head design had no such row."
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "No fixture uses serve-reads step"
+
+triage = "real"
+reason = "git grep for '^serve-reads' in rusty_conhost at head and main finds none (parser exists in fixture.rs:209 at head, :228 main)."
+

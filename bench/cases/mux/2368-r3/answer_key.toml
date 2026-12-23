@@ -1,0 +1,20 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/2368#issuecomment-7700389832"
+# Keys from the Codex review of the exact head (r1, r2) and from the PR author's account's blocking
+# comment (r3); the review login is not Dottius's.
+
+[[finding]]
+id = "K1"
+severity = "ungraded"
+title = "Pressed-button and last-cell state survive blur and view replacement"
+files = [
+  "crates/apps/rusty_mux/crates/web/www/mux.js",
+]
+fix = "75d45ccc6a10ab4a943e0941a0b77c3c49de4c15"
+summary = """
+The page-global down and lastCell survive window blur and view replacement. A release missed
+by the page leaves a later no-button move classified as a drag, and an old press can leave a
+stale drag or a release in a replacement view. Clear them on view replacement, release held
+buttons on blur, and keep overlapping-button order and the rule that motion alone never
+requests the lease.
+"""
+caught_if = "Names that page-global pressed-button or last-cell state outlives blur or a replaced view, producing a stale drag or a release for an old-view press."

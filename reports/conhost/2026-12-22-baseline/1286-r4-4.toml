@@ -1,0 +1,46 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/conhost/2026-12-22-baseline.md.
+case = "conhost/1286-r4"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 4
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "Client whose CONNECT lands in the last turn before grace deadline is never ended"
+
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "V10 describes a late client at 4.9 s that cannot exist"
+
+triage = "real"
+reason = "design.md:483 (main 493 unchanged). sched.rs: GRACE=2s, KILL_AFTER=5s, Grace::arm sets deadline now+2s; runtime arm_grace sets close_started at same instant; console.close() on expiry emits CloseServer so no CONNECT after ~2 s. Example is unreachable; generic 'whatever handler time it has left' is fine. Doc nit."
+
+[[finding]]
+id = "F3"
+severity = "P3"
+title = "Closing now waits up to ~5 s with a lingering start /b grandchild"
+
+triage = "design_question"
+reason = "Recorded in V9/V10 (design.md:482-483) as intended and approved."
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "jobs_accepted_during_join_are_waited_for does not exercise join in progress"
+
+triage = "real"
+reason = "reaper.rs test at head: `for c in closers { c.join() }` precedes `reaper.join()`. Main adds a separate test (gated A/B) that does exercise it. Test nit."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "confirm_join logs complete_io errors where old code propagated with ?"
+
+triage = "real"
+reason = "runtime.rs confirm_join (~1000-1012) logs Err; behaviour change is intended (doc comment 'Failing only drops the client'); effect harmless. Comment-request nit."
+

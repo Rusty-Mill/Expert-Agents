@@ -1,0 +1,20 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/2368#pullrequestreview-6330656463"
+# Keys from the Codex review of the exact head (r1, r2) and from the PR author's account's blocking
+# comment (r3); the review login is not Dottius's.
+
+[[finding]]
+id = "K1"
+severity = "P2"
+title = "A refused resize between inputs is read as a refused input and clears the lease"
+files = [
+  "crates/apps/rusty_mux/crates/web/src/view.rs",
+]
+fix = "0d19e4ac16d941306515e1c618dfaec60d8fc275"
+summary = """
+If the lease holder sends a resize and then keyboard or mouse input before the resize answer
+arrives, a resize refusal matches the earlier input_under_lease(req) arm: that predicate
+accepts every request number between held_from and last_input, including the resize. The
+client clears its lease and reports Typing refused, and never reaches the resize-refusal
+handler, although the server did not revoke the lease.
+"""
+caught_if = "Names that input_under_lease matches the resize's request number, so a resize refusal clears the lease and reports the wrong error."

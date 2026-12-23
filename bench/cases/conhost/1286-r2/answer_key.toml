@@ -1,0 +1,37 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/1286#issuecomment-6543189688"
+# Source-traced by the human review, not executed on Windows by the reviewer; the identity keys
+# rest on ConDrv behaviour the author probed on Windows. A D4 (Windows) run is the check.
+
+[[finding]]
+id = "K1"
+severity = "P1"
+title = "A client's process is held for termination without proof it is the CONNECT client"
+files = [
+  "crates/platform/rustils/crates/platform-windows/src/sys/condrv.rs",
+  "crates/libs/ui/rusty_conhost/src/runtime.rs",
+]
+fix = "970d3b0194a6ba3ed7fc07407543cee1d8b585d9"
+summary = """
+A process killed after CONNECT but before OpenProcess frees its PID. Engine::track accepts
+any replacement returned by the PID-only open, so the grace-deadline kill can terminate an
+unrelated process. Holding the handle and SYNCHRONIZE only protects identity after
+acquisition. Needs a connection-bound identity and must fail closed (never terminate an
+unverified target).
+"""
+caught_if = "Names that the PID-only open can return an unrelated replacement process which the deadline kill then terminates, and asks for a connection-bound identity that fails closed."
+
+[[finding]]
+id = "K2"
+severity = "P2"
+title = "The direct-child fallback is skipped when the shutdown latch is set without a kill"
+files = [
+  "crates/libs/ui/rusty_term/src/backend/own.rs",
+  "crates/libs/ui/rusty_conhost/src/runtime.rs",
+]
+fix = "0ce71b34538a70c4fe5a334d2adb787dbe9b30b6"
+summary = """
+OwnHandle::drop returns when wait_shut_down is true, but Engine::run sets that latch after
+error or panic teardown with no doomed clients, and after termination errors. A surviving
+direct child is then neither checked nor killed.
+"""
+caught_if = "Names that wait_shut_down/the shutdown latch can be true without the child having been ended, so the direct-child liveness check and kill is skipped."

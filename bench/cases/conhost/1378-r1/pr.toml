@@ -1,0 +1,8 @@
+expert = "conhost"
+repo = "Rusty-Mill/rusty_mill"
+pr = 1378
+title = "rusty_conhost: resync the cursor from the terminal after a resize (#1375)"
+round = 1
+base = "594a5fe11242eac430538a03a643f862bed5218a"
+head = "3d537c2caa0d77ef89032fa7e711613bbd93c59c"
+# Blind: the reviewer gets a worktree at head and the prompt, nothing later.

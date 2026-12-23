@@ -1,0 +1,19 @@
+review = "https://github.com/Rusty-Mill/rusty_mill/pull/2346#pullrequestreview-6321874622"
+# Key from the Codex review of the exact head; a re-review of aeb1dfe2 found no further issue.
+
+[[finding]]
+id = "K1"
+severity = "P2"
+title = "The ephemeral local port can equal the remote port the test and safeguard assume it avoids"
+files = [
+  "crates/apps/rusty_mux/crates/client/src/forward.rs",
+]
+fix = "aeb1dfe2035ad771138784ecccd5cef3839aa389"
+summary = """
+After drop(probe) the free port is available for the OS to pick again when listen(None,
+free) binds port zero. listen ignores the remote argument and does not exclude that number,
+so the new test can fail nondeterministically at assert_ne!, and the same allocation defeats
+the documented same-host safeguard since the server still dials 127.0.0.1 at the remote
+port. Reject an ephemeral allocation equal to the remote port explicitly.
+"""
+caught_if = "Names that port-zero binding can return the remote's own port and that nothing rejects it, so the safeguard or test is nondeterministic."
