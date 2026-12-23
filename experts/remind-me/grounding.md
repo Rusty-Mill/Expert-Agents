@@ -103,7 +103,7 @@ link guards). The workspace has five crates; the dialog, artifact and documents 
 (ADR-0037, 0039, 0044) are new.
 
 Prompt changes: hub, peer, Postgres and MockHub references removed; class 4 now covers the
-forms that survive (outbox rows, export, copy, parity, webhooks); a wiki-compile probe
+forms that survive (outbox rows, export and import, backups and restore, webhooks); a wiki-compile probe
 added from ADR-0033's own guards.
 
 From the card's #715 grading of the protocol variant (Expert-Agents PR #30, rejected): only
@@ -123,6 +123,16 @@ tokens (`npm_`, `whsec_`, `sk_live_`) leak the second body; README promises
 connection-string passwords but only URL form is redacted; `post_json` tries only the
 first resolved address; un-superseding a merged member leaves the canonical's evidence and
 boost; `merge_one` scales a stale `base_weight` snapshot.
+
+Update 2026-12-23 (review on PR #47): rusty-remind-me #568 (`5d396d391`) retired the engine
+store and `store copy|parity|preflight` and `copy-store`; SQLite is the only store (D1226,
+D1228). README section 13 names `ab1e4569` built with `--features engine` as the only
+legacy reader, and its parity test covers the main store (memories, vectors), not
+byte-identical source preservation or a whole-node dialogs, artifacts and docs restore.
+The prompt no longer lists copy or parity as current paths. The classes and commits above
+that cite engine copy, parity or the hub stay as history, true at their own pinned
+revisions; the D8 baseline (2026-10-31, `d79f67cd9`, prompt `9ebbf172`) is not altered, and
+any comparison against current main is a separate, labelled run.
 
 ## Kept out of the prompt
 
