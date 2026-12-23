@@ -10,7 +10,22 @@ The GitHub review router is disabled and `openai/codex-action` is not allowed by
 repository policy (`docs/agents/review-router.md`), so invoke Codex locally with
 `codex exec`.
 
-## For each requested review
+## One command
+
+`python3 -m orchestrator review <OWNER/REPOSITORY>#<NUMBER> --model <MODEL> [--reviewer NAME]
+[--engine codex|claude] [--clone DIR] [--ledger FILE]` runs steps 1 to 4 and 6 and the ledger
+below: it reads base and head from GitHub, routes (unless `--reviewer`), fetches the head into a
+scratch worktree of `--clone` (default `.`, a clone of the target) and refuses if it is not the
+pinned head, passes the previous head's findings, runs the reviewer read-only, re-reads the head
+(moved: `stale`), appends the ledger rows and prints a PR comment ending with the footer and
+"covers head <sha> only". It never posts, approves or merges; step 5 (evaluate) stays with you.
+The reviewer subprocess gets no GitHub credentials (`GH_*`, `GITHUB_*`, SSH agent dropped; gh and git
+config emptied). Follow-up, not built: a hashed receipt of each ledger row.
+A key already dispatched or completed against the same base is skipped. A review fails if the
+reviewer changed tracked files in the worktree, the output lacks the exact repo, PR, base and head,
+or codex wrote no result file; it goes stale if base or head moved. Exit 1 if any review failed or went stale.
+
+## For each requested review (what the command does)
 
 1. **Resolve the SHAs.** Read the PR's current base SHA and head SHA from GitHub.
    Fetch the head (`git fetch origin pull/<NUMBER>/head`) and confirm it matches.
@@ -55,7 +70,12 @@ repository policy (`docs/agents/review-router.md`), so invoke Codex locally with
 
 ## Tracking
 
-Keep a ledger with one entry per dispatch, keyed by repository, PR number, head SHA
+The ledger is a local JSONL file, never committed (D1223), created owner-only (0700/0600), refused if a symlink, group/world-accessible
+or inside a git work tree: `--ledger`, else
+`$EXPERT_AGENTS_LEDGER`, else `~/.expert-agents/ledger.jsonl`. It is append-only, one row per
+state change, and holds the findings, so it may quote private code. A row has an empty `triage`
+map where the owner records each finding as real, design or false positive. Anything shared goes
+through a reviewed `reports/` PR. Keep a ledger with one entry per dispatch, keyed by repository, PR number, head SHA
 and reviewer (conhost, mux, mill-board or general). Each entry records the base SHA, the dispatch
 time, the state (dispatched, completed, failed or stale), the verdict and where the
 output is. Before dispatching, check the ledger: an entry for the same key that is
