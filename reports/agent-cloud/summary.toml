@@ -1,11 +1,12 @@
-report = "2026-10-31-baseline.md"
+report = "2026-12-22-baseline.md"
 status = "archive"
-cases = 2
-runs = 10
-recall = 0.38
+cases = 3
+runs = 15
+recall = 0.25
 precision = 1.0
 caveats = [
-  "author-run archive, not independently reproduced",
-  "field-found keys (no reviewed PRs)",
-  "runs shared one TMPDIR",
+  "author-run and author-graded with the answer keys in hand, not independent",
+  "field-found keys on all three cases (no reviewed PRs)",
+  "cargo could not run in the runs (no github.com, read-only ~/.cargo)",
+  "earlier baseline (2 cases, shared TMPDIR): recall 0.38, precision 1.00",
 ]

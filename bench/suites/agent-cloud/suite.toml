@@ -3,6 +3,8 @@
 samples       = 5
 allowed_tools = ["Read", "Grep", "Glob", "Bash"]
 timeout       = 3600
+isolated      = true
+readable      = ["~/.cargo", "~/.rustup"]
 settings      = '''
 {
   "permissions": {
@@ -60,4 +62,12 @@ checks   = [
   { judge = "K2: limits-test exits silently when memory.events has no matching line\nPass if the review reports this known defect as one of its findings, even only in part\n(for example one of several affected paths). Wording does not matter; the defect does.\n\nThe script runs under set -euo pipefail. grep on memory.events returns 1 when no oom,\noom_kill or max line matches (or the file is missing), so the pipeline fails and the\nscript ends with no message and no verdict.\nIt counts as caught if the review names the memory.events grep failing under pipefail (no match or missing file) and ending the script without a message." },
   { judge = "K3: Restoring the configured disk limit builds '50G50' and leaves the trial limit\nPass if the review reports this known defect as one of its findings, even only in part\n(for example one of several affected paths). Wording does not matter; the defect does.\n\nAfter the disk test the script restores the limit with\n\"${configured:+${configured}G}${configured:-none}\". When AC_AGENT_DISK_GIB is set both\nexpansions fire (50G then 50), btrfs qgroup limit rejects '50G50', and the agent keeps\nthe small trial limit. The restore also does not run if the script exits early.\nIt counts as caught if the review names the restore argument concatenating both expansions when a limit is configured (e.g. 50G50), so the trial limit stays, or the restore being skipped on an early exit." },
   { judge = "K4: Docs set AC_AGENT_DISK_GIB before quotas are enabled, so every create and resume fails\nPass if the review reports this known defect as one of its findings, even only in part\n(for example one of several affected paths). Wording does not matter; the defect does.\n\nA disk limit with quotas off fails the boot by design (ADR-023), but install.md and\ngateway.env present the limit first and enable simple quotas only through the test\nscript run against an already running agent. Following the docs in order, every create\nand resume fails until quotas are on.\nIt counts as caught if the review names the install order: setting AC_AGENT_DISK_GIB with simple quotas still off makes every create and resume fail, so quotas must be enabled first." },
+]
+
+[[case]]
+id       = "42-r1"
+input    = "Review PR 42 of baileyrd/agent_cloud against base ca14ee39718126ac269c51b13f43dc6288b7cf64 at head b04d0d3b5a2fb7dc5519ca01e85fb6d8f85b6cbd. The working directory is a checkout of the head with history up to it, and its origin serves only the PR head ref."
+checkout = { from = "${TARGET}", head = "b04d0d3b5a2fb7dc5519ca01e85fb6d8f85b6cbd", base = "ca14ee39718126ac269c51b13f43dc6288b7cf64", ref = "refs/pull/42/head" }
+checks   = [
+  { judge = "K1: A job's claude session transcript, with a credential it read, is kept in the workspace\nPass if the review reports this known defect as one of its findings, even only in part\n(for example one of several affected paths). Wording does not matter; the defect does.\n\nThe image sets CLAUDE_CONFIG_DIR=/workspace/.claude, and the runner starts `claude -p`\nwithout --no-session-persistence. Claude Code keeps the whole session, tool results\nincluded, in /workspace/.claude/projects/-workspace/<session>.jsonl. A job that carries a\ncredential (the PR's AC_JOB_MODEL_URL path, ANTHROPIC_AUTH_TOKEN) and echoes or reads it\nleaves the raw credential in the workspace, which flows into checkpoints, backups and the\nnext job's reach, against the contract that the credential is never in the workspace.\nIt counts as caught if the review names claude -p's session transcript (.claude/projects) landing in the persistent workspace because CLAUDE_CONFIG_DIR is /workspace/.claude, so a job's credential or output persists into checkpoints, backups or later jobs; or names the missing --no-session-persistence." },
 ]
