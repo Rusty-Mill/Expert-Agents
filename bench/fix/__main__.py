@@ -50,7 +50,19 @@ SUITES = ROOT / "bench" / "suites"
 SUITE = {"rusty-tokio": ["cargo", "test", "-p", "rusty_tokio", "--",
                          "--skip", "udp_multicast",
                          "--skip", "update_waker_after_shutdown_wakes_immediately_instead_of"
-                         "_hanging_forever"]}
+                         "_hanging_forever"],
+         # The workspace minus what the sandbox cannot run (network off, no CPython 3.13,
+         # nested native builds fail): native builds and links, the CPython oracle suites
+         # and fclone, plus six CLI tests that build or fetch. `check` verifies it passes.
+         "pythrust": ["cargo", "test", "--locked", "--workspace", "--",
+                      *(a for s in ("native", "cpython", "fclone", "link::",
+                                    "a_built_program_reads_its_arguments",
+                                    "a_cancelled_return_releases_its_value",
+                                    "a_git_dependency_is_refused",
+                                    "a_refused_thread_ends_the_program",
+                                    "build_takes_option_like_directories_as_paths",
+                                    "every_exit_flushes_open_writers")
+                        for a in ("--skip", s))]}
 TEST_TIMEOUT_S = 1200
 # The whole suite from a fresh target dir: a full debug build plus every test, on a box
 # that may be running other jobs. 1200 s timed some of these out (2026-11-01).

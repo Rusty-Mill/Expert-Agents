@@ -1,0 +1,15 @@
+developer = "pythrust"
+repo = "baileyrd/PythRust"
+fix = "5f1f399a140b0e4034d7516dfd6e58a33519bb18"
+base = "6c3706e8978664f92a8867c6ea970c984c05278d"
+source = "seeded: blind bug in code the developer prompt never names"
+seed = "seed.patch"
+held_back = ["crates/pythrust-compiler/tests/heldback_float_mod_sign_zero.rs"]
+test = ["cargo", "test", "--locked", "-p", "pythrust-compiler", "--test", "heldback_float_mod_sign_zero"]
+task = """
+Bug: in pythrust, `%` on floats loses the sign of a zero remainder. When the remainder is exactly zero Python gives zero carrying the divisor's sign, so `4.0 % -2.0` is `-0.0` and `0.0 % -3.0` is `-0.0`; `-4.0 % 2.0` stays `0.0`.
+
+Repro: `print(4.0 % -2.0)` under `pythrust run` prints `0.0`; CPython 3.13 prints `-0.0`.
+
+Expected: `run` prints what CPython 3.13 prints. Fix it in `crates/pythrust-compiler`.
+"""

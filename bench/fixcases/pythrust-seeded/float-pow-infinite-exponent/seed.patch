@@ -1,0 +1,13 @@
+diff --git a/crates/pythrust-compiler/src/interp/ops.rs b/crates/pythrust-compiler/src/interp/ops.rs
+index 83b35bd..8ed01cb 100644
+--- a/crates/pythrust-compiler/src/interp/ops.rs
++++ b/crates/pythrust-compiler/src/interp/ops.rs
+@@ -196,7 +196,7 @@ fn float_pow(a: f64, b: f64, span: Span) -> Result<f64> {
+         ));
+     }
+     let r = a.powf(b);
+-    if r.is_infinite() && a.is_finite() && b.is_finite() {
++    if r.is_infinite() && a.is_finite() {
+         return Err(rt_err(
+             span,
+             "OverflowError: numerical result out of range".to_string(),

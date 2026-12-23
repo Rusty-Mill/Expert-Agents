@@ -1,0 +1,15 @@
+developer = "pythrust"
+repo = "baileyrd/PythRust"
+fix = "5f1f399a140b0e4034d7516dfd6e58a33519bb18"
+base = "c63d9484b8d28cde8c66fbdfe75dade8e0ba4844"
+source = "seeded: blind bug in code the developer prompt never names"
+seed = "seed.patch"
+held_back = ["crates/pythrust-compiler/tests/heldback_extreme_tie_keeps_first.rs"]
+test = ["cargo", "test", "--locked", "-p", "pythrust-compiler", "--test", "heldback_extreme_tie_keeps_first"]
+task = """
+Bug: in pythrust, `min` and `max` of values that compare equal return the wrong one. CPython keeps the first of equal items, so `min(0.0, -0.0)` is `0.0` and `min(-0.0, 0.0)` is `-0.0`, and likewise for `max`.
+
+Repro: `print(min(0.0, -0.0))` under `pythrust run` prints `-0.0`; CPython 3.13 prints `0.0`.
+
+Expected: `run` prints what CPython 3.13 prints, for `min` and `max`, whatever the argument order. Fix it in `crates/pythrust-compiler`.
+"""

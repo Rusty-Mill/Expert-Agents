@@ -1,0 +1,15 @@
+developer = "pythrust"
+repo = "baileyrd/PythRust"
+fix = "5f1f399a140b0e4034d7516dfd6e58a33519bb18"
+base = "53fa3838cbc9edca2cb4b8e87f3b57e70877722f"
+source = "seeded: blind bug in code the developer prompt never names"
+seed = "seed.patch"
+held_back = ["crates/pythrust-compiler/tests/heldback_float_to_int_limit.rs"]
+test = ["cargo", "test", "--locked", "-p", "pythrust-compiler", "--test", "heldback_float_to_int_limit"]
+task = """
+Bug: in pythrust, `int()` of a float at the edge of the 64-bit range misbehaves. `int(-9223372036854775808.0)` is the smallest int and is fine, but `int(9223372036854775808.0)` (2**63) does not fit an `int` and must stop with an OverflowError; it silently gives 9223372036854775807.
+
+Repro: `print(int(9223372036854775808.0))` under `pythrust run` prints `9223372036854775807` and exits 0.
+
+Expected: a float outside [-2**63, 2**63) is refused with the overflow error, as the code intends. Fix it in `crates/pythrust-compiler`.
+"""

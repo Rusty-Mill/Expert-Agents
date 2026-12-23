@@ -90,6 +90,21 @@ and `bench/fix/`. A case set names one developer; every command takes the set.
   excluded tests alone on the run's change as separate evidence. The grades file records
   the grader's commit (`grader_rev`) and the shared environment skips.
 
+- **Seeded cases** (`pythrust-seeded`, the blind set for the pythrust developer): six
+  bugs planted in clean PythRust `main` (5f1f399a1) in code its prompt and the reviewer's
+  grounding never name: float `%` and `**` edge cases, `min`/`max` ties, `int()` of a float
+  at the i64 edge and of an underscored string. Each hidden test (`tests/heldback_<case>.rs`) runs `pythrust run`
+  on a short program and compares stdout with CPython 3.13's, and was checked red at the
+  seeded commit and green at `main`. The plain suite stays green on every seed, which took
+  weeding: the conformance corpus and unit tests caught 19 of 26 candidates (slice bounds,
+  format centring, `//` and `%` on ints, string methods, escapes, precedence, manifest
+  escapes, lock headers, `abs`, uppercase exponents, a huge `(-1) ** n`), and those were dropped; one more could not be written as a
+  program the type checker accepts. The suite command (`SUITE["pythrust"]`) skips what
+  the sandbox cannot run: native builds and links, the CPython-oracle suites, `fclone`, and
+  six CLI tests that build or fetch. The cases sit in the interpreter; none is in `infer`, `own`, `rc`, `lower` or `codegen`, so a
+  solve rate says nothing about those stages. Plant them with `bench.fix seed
+  pythrust-seeded --clone <PythRust clone>`.
+
 ```
 export PYTHONPATH=~/src/eval-kit EXPERT_AGENTS=$PWD TARGET=<rusty_mill clone>; unset ANTHROPIC_API_KEY
 python3 -m bench.fix suite rusty-tokio --check

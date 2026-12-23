@@ -1,0 +1,16 @@
+diff --git a/crates/pythrust-compiler/src/interp/builtins.rs b/crates/pythrust-compiler/src/interp/builtins.rs
+index fafc3cc..07c51ab 100644
+--- a/crates/pythrust-compiler/src/interp/builtins.rs
++++ b/crates/pythrust-compiler/src/interp/builtins.rs
+@@ -262,9 +262,9 @@ pub(super) fn extreme_of<'m>(
+     span: Span,
+ ) -> Exec<'m, Value<'m>> {
+     let op = if b == Builtin::Min {
+-        CmpOp::Lt
++        CmpOp::LtEq
+     } else {
+-        CmpOp::Gt
++        CmpOp::GtEq
+     };
+     let Some(mut best) = next()? else {
+         let msg = format!("{}() iterable argument is empty", b.name());

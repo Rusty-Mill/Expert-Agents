@@ -1,0 +1,15 @@
+developer = "pythrust"
+repo = "baileyrd/PythRust"
+fix = "5f1f399a140b0e4034d7516dfd6e58a33519bb18"
+base = "2ec05b83790e03f1d84a9f6623f56280ea694ced"
+source = "seeded: blind bug in code the developer prompt never names"
+seed = "seed.patch"
+held_back = ["crates/pythrust-compiler/tests/heldback_float_pow_zero_zero.rs"]
+test = ["cargo", "test", "--locked", "-p", "pythrust-compiler", "--test", "heldback_float_pow_zero_zero"]
+task = """
+Bug: in pythrust, `0.0 ** 0.0` stops with a ZeroDivisionError. Only a zero base with a negative exponent is an error; `0.0 ** 0.0` is `1.0` and `0.0 ** 2.0` is `0.0`.
+
+Repro: `print(0.0 ** 0.0)` under `pythrust run` stops with `ZeroDivisionError: 0.0 cannot be raised to a negative power`; CPython 3.13 prints `1.0`.
+
+Expected: `run` matches CPython 3.13, and `0.0 ** -1.0` still stops. Fix it in `crates/pythrust-compiler`.
+"""

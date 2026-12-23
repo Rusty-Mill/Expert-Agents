@@ -1,0 +1,13 @@
+diff --git a/crates/pythrust-compiler/src/interp/ops.rs b/crates/pythrust-compiler/src/interp/ops.rs
+index 83b35bd..61bf802 100644
+--- a/crates/pythrust-compiler/src/interp/ops.rs
++++ b/crates/pythrust-compiler/src/interp/ops.rs
+@@ -182,7 +182,7 @@ fn float_divmod(a: f64, b: f64) -> (f64, f64) {
+ /// Python's float `**`. A negative base with a fractional exponent is an
+ /// error here; Python returns a complex number, which Pythrust lacks.
+ fn float_pow(a: f64, b: f64, span: Span) -> Result<f64> {
+-    if a == 0.0 && b < 0.0 {
++    if a == 0.0 && b <= 0.0 {
+         // `**` stays a fault, unlike `/`, `//` and `%` (grammar.md, Deviations).
+         return Err(rt_err(
+             span,
