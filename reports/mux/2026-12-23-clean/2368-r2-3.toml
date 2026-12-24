@@ -1,0 +1,54 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/mux/2026-12-23-clean.md.
+case = "mux/2368-r2"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 3
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "Refused resize reported as typing refusal and drops lease"
+
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "In-flight resize compared against grid, not pending size"
+
+triage = "real"
+reason = "view.rs:221 (identical on main): resize() returns Ok(false) when self.size()==(cols,rows), comparing with the grid, not the last requested size. Trace: lease Held, grid 20x5, resize(30,8) sent; window back to 20x5 -> resize(20,5) compares with the unchanged grid, sends nothing; BlockResized(30,8) then resizes grid (view.rs apply) and mux.js only calls fit() from the window resize event (mux.js:159-170 on main, no refit after BlockResized). Block stays 30x8 for all clients until next window change. TUI tracks `sizing`, so parity gap. Narrow timing (two settled changes in one RTT) but a real stale-size bug."
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "Decision rows use rusty_term prefix on global numbers"
+
+triage = "design_question"
+reason = "AGENTS.md:71-72 says only that a legacy number below 1001 goes with its project; it does not forbid a project label on a global number, and the memory ids resolve. docs/projects/mux/DECISIONS.md:159-162 at head use the prefix, and main's new row (D1217, 32e51f063) uses the same form, so it is the pack expert's standing convention. Minor style, no lookup failure shown."
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "View::fit doc says in that ratio"
+
+triage = "real"
+reason = "view.rs:240-242 (unchanged on main): doc says 'in that ratio', but the loop at :253-255 only lowers cols once the retained-cell limit binds; round_trip.rs:1044 asserts 'only the width gives' (fit(512,72) -> c<512, r==72). Ratio is kept only for the MAX_SCREEN_CELLS branch. Comment is inaccurate; doc-only."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "input.mjs waits on always-true canvas check and sleeps"
+
+triage = "design_question"
+reason = "input.mjs:78-80, 110-111, 145-149: fixed 200 ms sleeps after socket.send(fixture); the 'nothing sent' checks (:104-108,:117,:130) can only be negative sleeps. A positive-precondition race is theoretically possible under load but no failure is shown, and the file uses the same sleep-then-act pattern throughout; test-robustness preference, unchanged on main."
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "Click while scrolled back reports history row as live row"
+
+triage = "design_question"
+reason = "mux.js report() (head :181-189) computes the cell from the displayed canvas, and a report goes through typing which calls grid.reset_view (view.rs:150), so a press while scrolled back reports a displayed-history row as a live row then snaps to live. Accurate trace, but scrollback is documented as page-local (D1106) and parity with xterm/tmux behaviour could not be verified; UX preference, not a documented-requirement mismatch."
+

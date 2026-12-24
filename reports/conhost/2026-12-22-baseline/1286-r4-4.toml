@@ -41,6 +41,6 @@ id = "F5"
 severity = "P3"
 title = "confirm_join logs complete_io errors where old code propagated with ?"
 
-triage = "real"
-reason = "runtime.rs confirm_join (~1000-1012) logs Err; behaviour change is intended (doc comment 'Failing only drops the client'); effect harmless. Comment-request nit."
+triage = "design_question"
+reason = "[intended behaviour change, comment nit (reclassified from real after review)] runtime.rs confirm_join (~1000-1012) logs Err; behaviour change is intended (doc comment 'Failing only drops the client'); effect harmless. Comment-request nit."
 

@@ -41,6 +41,6 @@ id = "F5"
 severity = "P3"
 title = "Alt+[ and Alt+Shift+O at write end swallow next key"
 
-triage = "real"
-reason = "Behaviour true at head (input.rs escape(): ESC [ -> csi() returns Incomplete when no 3rd byte; ESC O likewise) and identical on main (input.rs:346-378). It is the usual ambiguity of a VT input parser and probably what conhost's state machine does too; no design-doc statement either way and reporter lists it only as an unverified parity gap, so low-severity real/unconfirmed."
+triage = "design_question"
+reason = "[probably matches conhost state machine; parity unverified (reclassified from real after review)] Behaviour true at head (input.rs escape(): ESC [ -> csi() returns Incomplete when no 3rd byte; ESC O likewise) and identical on main (input.rs:346-378). It is the usual ambiguity of a VT input parser and probably what conhost's state machine does too; no design-doc statement either way and reporter lists it only as an unverified parity gap, so low-severity real/unconfirmed."
 

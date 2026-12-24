@@ -26,8 +26,8 @@ id = "F3"
 severity = "P3"
 title = "Conservative capacity check"
 
-triage = "real"
-reason = "read.rs:456-460; same on main; design-acceptable, costs a turn."
+triage = "design_question"
+reason = "[design-acceptable, costs a turn (reclassified from real after review)] read.rs:456-460; same on main; design-acceptable, costs a turn."
 
 [[finding]]
 id = "F4"

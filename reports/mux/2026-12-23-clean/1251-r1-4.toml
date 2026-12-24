@@ -1,0 +1,78 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/mux/2026-12-23-clean.md.
+case = "mux/1251-r1"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 4
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "A second takeover with a lost Welcome still strands an idle client"
+
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "A connection the server stops serving stays open and unserved for 30 s"
+
+triage = "fixed_since"
+reason = "Head conn.rs:47-51 sleeps with rd/frames alive; OwnedUnixWriteHalf is an Arc<UnixStream> so dropping wr does not close the fd (rusty_tokio unix_socket.rs:1127-1131). Narrow trigger (error path only). Main conn.rs:98-100 'drop((rd, frames))' before the wait closes the fd."
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "Over --ssh the exit-time Detach can be lost because ssh is killed right after it is written"
+
+triage = "real"
+reason = "Head tui main.rs:508-519 and ssh.rs:164-166 (Forward::drop kill()+wait()); nothing waits for Done. Main main.rs:1103-1112 identical order (send Detach, shutdown, hang_up, drop(app), drop(kept)). Timing race, not executed end to end (needs real/stand-in ssh)."
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "No test covers the TUI exit Detach"
+
+triage = "real"
+reason = "Head: lifecycle.rs diff only moves a marker; no TUI test exercises the exit Detach (main.rs:508-512). takeover.rs:155 a_client_that_detached_before_leaving_holds_no_lease drives the server directly; at base a dropped connection already dropped the client and freed the lease, so it passes at base (confirmed by reading base disconnect semantics). No test calls conn.rs's sleep+expire path (only the unit test calls expire() directly). Main: tui/tests/lifecycle.rs has the zoom test (948) but no clean-exit Detach test; server tests have no ORPHAN_GRACE expiry test (conn.rs test a_takeover_ends_the_orphans_wait only covers takeover). Coverage gap, not a runtime defect."
+
+[[finding]]
+id = "F5"
+severity = "P2"
+title = "Docs and comments the PR makes false (several places)"
+
+triage = "real"
+reason = "Head: Detach (state.rs:399) only detaches; tokens stay, so disconnect() (238) still orphans the client; list() uses mux.clients() (state.rs:~571) which includes orphans. Comment tui/src/main.rs:505-507 'Detached, a server drops each block's client at once' is therefore false (DECISIONS row 41 'leaves at once' and the fragment 'only an idle control client lingers' are incomplete). Still on main: tui main.rs:1100-1102 identical comment, state.rs disconnect() 1257-1259 still orphans token holders, DECISIONS.md:47 still says 'its idle control client lingers'. Documentation inaccuracy, behaviour itself is the documented design. state.rs:233 comment still present on main (state.rs:1248-1253); mess"
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "Design Q: list does not distinguish orphans; SKILL.md says a typing user holds the lease"
+
+triage = "design_question"
+reason = "Documented consequence of row 41; workarounds lease-changed / disconnect-client exist (state.rs:524)."
+
+[[finding]]
+id = "F7"
+severity = "P3"
+title = "Design Q: owner confirmation of row 41 not verifiable"
+
+triage = "fixed_since"
+reason = "Main DECISIONS.md:47: 'confirmed on #1251 the same day'."
+
+[[finding]]
+id = "F8"
+severity = "P3"
+title = "Optional: a_client_whose_connection_ends_is_kept_for_a_reconnect can pass at base"
+
+triage = "real"
+reason = "Same as report 2 F9; head takeover.rs:136-150."
+
+[[finding]]
+id = "F9"
+severity = "P3"
+title = "Optional: each orphan holds an fd and 64 KiB buffer for 30 s"
+
+triage = "fixed_since"
+reason = "Main conn.rs:98-100 drops rd and frames before the orphan wait."
+

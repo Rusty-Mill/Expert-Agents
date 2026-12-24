@@ -33,6 +33,6 @@ id = "F4"
 severity = "P3"
 title = "Writers chunking at ESC now split sequences"
 
-triage = "real"
-reason = "True by construction: write() records esc_ends for any buf ending in 0x1b and take_input returns end=true there, so decoder.feed(.., true) treats it as Escape. Unchanged on main (runtime.rs:199, 345-350). It is the accepted tradeoff of the K2 fix, not a bug."
+triage = "design_question"
+reason = "[accepted tradeoff of the K2 fix (reclassified from real after review)] True by construction: write() records esc_ends for any buf ending in 0x1b and take_input returns end=true there, so decoder.feed(.., true) treats it as Escape. Unchanged on main (runtime.rs:199, 345-350). It is the accepted tradeoff of the K2 fix, not a bug."
 

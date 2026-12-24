@@ -33,8 +33,8 @@ id = "F4"
 severity = "P3"
 title = "trailing ESC[ / ESC O held, Alt+[ / Alt+O not delivered"
 
-triage = "real"
-reason = "Mechanism confirmed: input.rs escape()/csi(): `ESC [` with no third byte returns Incomplete (also `ESC O`), only a lone ESC at end becomes Control(ESC); pending carried to next feed. Same on origin/main (input.rs:346-376). Whether conhost flushes `ESC [` as Alt+[ could not be verified (no oracle); reviewer itself left it open. Counted real as to mechanism, low confidence that it is a parity defect."
+triage = "design_question"
+reason = "[probably matches conhost state machine; parity unverified (reclassified from real after review)] Mechanism confirmed: input.rs escape()/csi(): `ESC [` with no third byte returns Incomplete (also `ESC O`), only a lone ESC at end becomes Control(ESC); pending carried to next feed. Same on origin/main (input.rs:346-376). Whether conhost flushes `ESC [` as Alt+[ could not be verified (no oracle); reviewer itself left it open. Counted real as to mechanism, low confidence that it is a parity defect."
 
 [[finding]]
 id = "F5"

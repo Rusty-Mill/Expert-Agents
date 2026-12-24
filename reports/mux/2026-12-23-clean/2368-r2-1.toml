@@ -1,0 +1,46 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/mux/2026-12-23-clean.md.
+case = "mux/2368-r2"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 1
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "Decision rows prefix global numbers with rusty_term"
+
+triage = "design_question"
+reason = "AGENTS.md:71-72 says only that a legacy number below 1001 goes with its project; it does not forbid a project label on a global number, and the memory ids resolve. docs/projects/mux/DECISIONS.md:159-162 at head use the prefix, and main's new row (D1217, 32e51f063) uses the same form, so it is the pack expert's standing convention. Minor style, no lookup failure shown."
+
+[[finding]]
+id = "F2"
+severity = "P3"
+title = "Shift+wheel may arrive as deltaX and be dropped"
+
+triage = "design_question"
+reason = "Whether Chromium/Firefox deliver Shift+wheel with deltaY 0 could not be verified from the repo (input.mjs only sends synthetic events). mux.js:208-215 (head) documents Shift+wheel scrolling (D1106) and the deltaY===0 guard is the K4 fix; the reviewer itself says it is not a regression (it did not scroll before either). Speculative about browser behaviour, unverified; no repo-documented requirement is shown violated."
+
+[[finding]]
+id = "F3"
+severity = "P3"
+title = "Could not verify who wrote rows / memory ids"
+
+triage = "design_question"
+reason = "Not a code defect; a stated validation gap. The ids are plausible and AGENTS.md:70-73 form is followed. Not checkable from the repo."
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "web_browser.rs trims lone prompt row"
+
+triage = "design_question"
+reason = "Test relaxation applied symmetrically to both sides; reviewers 2 and 3 judged it harmless, and it is a deliberate flake fix (c2b7737cb). Tradeoff, no defect shown."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "Typing refusal masks resize refusal in mux_push code"
+
+triage = "design_question"
+reason = "ffi.rs:380-391 on main same: typing_refusal persists until next input (view.rs:149) so a resize refusal stays hidden until then, but coexistence needs both an Input and a Resize failing in flight; priority ordering is a deliberate single-code design. Negligible."
+

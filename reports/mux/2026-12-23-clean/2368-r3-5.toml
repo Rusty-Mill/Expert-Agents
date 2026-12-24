@@ -1,0 +1,46 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/mux/2026-12-23-clean.md.
+case = "mux/2368-r3"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 5
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "Older refused resize clears lease"
+
+triage = "real"
+reason = "web/src/view.rs:353 matches Failed only against resize_req (latest resize). Trace at head: held_from=h; Resize r1=h+1, Input h+2 (last_input=h+2), Resize r2=h+3 (resize_req=h+3); Failed{h+1} misses attach_req/resize_req/Asking arms and hits input_under_lease (req>held_from && req<=last_input) at view.rs:~280-285, so lease=None, waiting cleared, typing_refusal set and the resize reason is lost. view.rs is byte-identical on origin/main (976dfd2) so still present. Source trace only, no run; the mechanism is unambiguous. Needs a server refusal (failed wake/PTY) and two resizes >150ms apart with a round trip longer than that, so rare but a real wrong-state bug."
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "Resize back to screen size while in flight dropped"
+
+triage = "real"
+reason = "view.rs:221 resize() returns Ok(false) when self.size()==(cols,rows), and self.size() is the grid size which changes only on BlockResized (view.rs:~381). Trace: screen 20x5, lease held, resize(30,8) sent; before BlockResized, resize(20,5) equals current grid size so nothing is sent; BlockResized 30x8 then applies and mux.js fit() runs only on the window 'resize' event (mux.js:~161-172), never after BlockResized, so block stays 30x8 for the 20x5 window and for all clients. The TUI avoids this with sizing: Option<Size> (tui/src/main.rs:1370,1575,3732 on main), confirming the web view lacks the equivalent. view.rs unchanged on main. Source trace; four reports ran probes with the same outcome."
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "input.mjs fixed sleeps"
+
+triage = "real"
+reason = "tests/input.mjs at head: line 79 waitFor counts <canvas> elements (always >=1, vacuous) then a fixed 200 ms sleep (80); lines 107,111,134,146,149,156 likewise sleep after socket.send of modes_on/mouse_on/mouse_off/lines fixtures that draw nothing, so the following key/click depends on the page having handled the frame within 200 ms. Later index-based typed(n) assertions make failures flakes not false passes (as the reports say). Still present on origin/main (more nap(200) added by 75d45ccc6). It is a genuine but minor test-robustness weakness (no repo rule found that forbids sleeps), flake probability low on a local mock."
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "?1003 motion resets scrolled view"
+
+triage = "design_question"
+reason = "Mechanism true (view.rs input() resets view; mouse() Move with lease Held calls input()). Mouse reports are documented as typing ('typing returns to the live screen'); upstream parity unverified. Same on main."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "Resize refusal masked by simultaneous typing refusal"
+
+triage = "real"
+reason = "ffi.rs:~375-391 ordering; typing_refusal sticky. Minor; unchanged on main."
+

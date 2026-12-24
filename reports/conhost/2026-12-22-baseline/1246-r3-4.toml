@@ -33,6 +33,6 @@ id = "F4"
 severity = "P3"
 title = "Reply-budget check is conservative"
 
-triage = "real"
-reason = "read.rs:456-460 at head: `built > 0 && built + r.capacity > READ_REPLY_CAP` uses declared capacity; unchanged on main. Correct and by design (bounds worst case); not a defect."
+triage = "design_question"
+reason = "[by design, not a defect (reclassified from real after review)] read.rs:456-460 at head: `built > 0 && built + r.capacity > READ_REPLY_CAP` uses declared capacity; unchanged on main. Correct and by design (bounds worst case); not a defect."
 

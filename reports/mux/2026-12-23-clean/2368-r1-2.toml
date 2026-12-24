@@ -1,0 +1,54 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/mux/2026-12-23-clean.md.
+case = "mux/2368-r1"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 2
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "Refused Resize misrouted as refused Input, lease dropped"
+
+triage = "fixed_since"
+reason = "At head view.rs:247-249 input_under_lease(req) is held_from<req<=last_input; a Resize req R followed by Input R+1 makes Failed{R} match, setting lease=None (view.rs:322-329) and mux.js:298 shows 'Typing refused'. fit() (mux.js:163-166) only clamps 4096/axis while validate_size (proto/src/checkpoint.rs:13-25) also refuses >65536 cells or cols*(10000+2*rows)>4194304 (e.g. 500x60=5.06M), confirmed by source trace. Fixed on main 976dfd2d: view.rs resize() calls validate_size(size)? before sending and records resize_req; apply() has a Failed arm for req==resize_req placed before the input_under_lease arm (so lease/typing_refusal untouched), stored as resize_refusal; ffi mux_fit (new) and mux.js r"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "Page asks for sizes the server always refuses and drops refusal silently"
+
+match = "K2"
+quality = "caught"
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "input.mjs fixed sleeps instead of waiting on a marker"
+
+triage = "real"
+reason = "Real at head and main: tests/input.mjs:79 waits on querySelectorAll('canvas').length which is always 1 (no-op), then a fixed 200 ms sleep (lines 80,107,111,128,131,138) is the only thing between socket.send(fixture) and the dependent keypress/mouse assert; main still has them (diff adds only more such sleeps). Positive checks can flake red under load; negative checks cannot pass falsely from a late page apply because events are sent synchronously in handlers (a late apply would send and fail), so the 'passes falsely' claim is weak. Low severity test-robustness."
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "DECISIONS rows paste decision text"
+
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "Shift+PageUp/Down/Home/End swallowed on alternate screen (design question)"
+
+triage = "design_question"
+reason = "D1106 (DECISIONS.md:162 at head) and the hint at index.html:25 document Shift+PageUp/PageDown/Home/End as page scrollback keys; on the alternate screen they do nothing for the page, but the decision explicitly chose it. Unchanged on main."
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "Misleading comment on the page-is-alive wait"
+
+triage = "real"
+reason = "input.mjs:79 comment says the page is alive but waits on a always-true canvas count; unchanged on main. Trivial."
+
