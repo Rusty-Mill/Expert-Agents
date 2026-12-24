@@ -1,0 +1,5 @@
+# Grade 343-r1-4-report.md into [[finding]] tables; see bench/README.md.
+case = "remind-me/343-r1"
+variant = "baseline"
+prompt_sha = "099603bfba71f9541f32f14a47399c92e32a6564"
+run = 4
