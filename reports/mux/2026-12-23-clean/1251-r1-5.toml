@@ -1,0 +1,46 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/mux/2026-12-23-clean.md.
+case = "mux/1251-r1"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 5
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "An idle pane is dropped when a second takeover's Welcome is lost"
+
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "Docs say a clean exit leaves at once, but block clients linger 30 s (also detach-while-down, C33 wording)"
+
+triage = "real"
+reason = "Head: Detach (state.rs:399) only detaches; tokens stay, so disconnect() (238) still orphans the client; list() uses mux.clients() (state.rs:~571) which includes orphans. Comment tui/src/main.rs:505-507 'Detached, a server drops each block's client at once' is therefore false (DECISIONS row 41 'leaves at once' and the fragment 'only an idle control client lingers' are incomplete). Still on main: tui main.rs:1100-1102 identical comment, state.rs disconnect() 1257-1259 still orphans token holders, DECISIONS.md:47 still says 'its idle control client lingers'. Documentation inaccuracy, behaviour itself is the documented design. The Ctrl-] d-while-down and C33 sub-points are design/doc nits (accep"
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "New tests do not guard the behaviour (TUI exit Detach; scheduling-dependent takeover test)"
+
+triage = "real"
+reason = "Head: lifecycle.rs diff only moves a marker; no TUI test exercises the exit Detach (main.rs:508-512). takeover.rs:155 a_client_that_detached_before_leaving_holds_no_lease drives the server directly; at base a dropped connection already dropped the client and freed the lease, so it passes at base (confirmed by reading base disconnect semantics). No test calls conn.rs's sleep+expire path (only the unit test calls expire() directly). Main: tui/tests/lifecycle.rs has the zoom test (948) but no clean-exit Detach test; server tests have no ORPHAN_GRACE expiry test (conn.rs test a_takeover_ends_the_orphans_wait only covers takeover). Coverage gap, not a runtime defect. Order dependence: head takeov"
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "Design Q: owner should confirm row 41 on the PR; 2c row rationale out of date"
+
+triage = "fixed_since"
+reason = "Confirmation: main DECISIONS.md:47 'confirmed on #1251 the same day'. The 2c rationale staleness remains (DECISIONS.md:44) but is a doc nit."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "Optional: takes_over keeps accepting confirmed even after the new Welcome was received"
+
+triage = "design_question"
+reason = "Behaviour is the documented design (row 41: 'a request on the new connection retires the older one'; Tokens doc state.rs:952-957 head, 5049-5053 main); the note itself says nothing further is needed."
+

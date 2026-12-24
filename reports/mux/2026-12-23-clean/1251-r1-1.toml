@@ -1,0 +1,70 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/mux/2026-12-23-clean.md.
+case = "mux/1251-r1"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 1
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Reattach within 30 s of an unclean exit leaves the new TUI unable to type"
+
+triage = "real"
+reason = "Head: state.rs disconnect() (238-242) orphans any token holder with its lease; core mux acquire_lease returns LeaseHeld for another holder (mux.rs:525-531); tui Pane::take sets asking=None,leased=false on Failed (main.rs:985-991); Action::Input drops keys unless leased (1397); lease() only runs from sync() (layout/resize/focus). tui has no LeaseChanged handling (grep: only LayoutChanged/WindowClosed/BlockClosed in on_event). Main: orphan still keeps lease (state.rs:1248-1259, ORPHAN_GRACE 30 s), tui main.rs Failed arm returns Change::LeaseRefused which only touches the explorer tree (3519-3525); grep finds no LeaseChanged in tui/src; Pane::typed drops keys when !leased && !asking (1477-1486)"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "Tokens comment claims client holds only 'confirmed' after a lost takeover Welcome"
+
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "Docs and comments the PR makes false (Detach 'leaves at once', DECISIONS rows 37/39/C33, fragment limitations)"
+
+triage = "real"
+reason = "Head: Detach (state.rs:399) only detaches; tokens stay, so disconnect() (238) still orphans the client; list() uses mux.clients() (state.rs:~571) which includes orphans. Comment tui/src/main.rs:505-507 'Detached, a server drops each block's client at once' is therefore false (DECISIONS row 41 'leaves at once' and the fragment 'only an idle control client lingers' are incomplete). Still on main: tui main.rs:1100-1102 identical comment, state.rs disconnect() 1257-1259 still orphans token holders, DECISIONS.md:47 still says 'its idle control client lingers'. Documentation inaccuracy, behaviour itself is the documented design. The stale-older-rows part (37/39/C33, not struck through; only one st"
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "Changed behaviour (TUI exit Detach, Disconnect of an orphan, grace) has no red-without-change test"
+
+triage = "real"
+reason = "Head: lifecycle.rs diff only moves a marker; no TUI test exercises the exit Detach (main.rs:508-512). takeover.rs:155 a_client_that_detached_before_leaving_holds_no_lease drives the server directly; at base a dropped connection already dropped the client and freed the lease, so it passes at base (confirmed by reading base disconnect semantics). No test calls conn.rs's sleep+expire path (only the unit test calls expire() directly). Main: tui/tests/lifecycle.rs has the zoom test (948) but no clean-exit Detach test; server tests have no ORPHAN_GRACE expiry test (conn.rs test a_takeover_ends_the_orphans_wait only covers takeover). Coverage gap, not a runtime defect. Orphan Disconnect: no test at"
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "Design Q1: confirmation keyed on requests leaves a used token valid; strands a client that got a Welcome but sent no request"
+
+triage = "fixed_since"
+reason = "Fixed on main: server/src/state.rs:1129 'let confirmed = continued.and(takeover).map(|t| t.token);' (commit 70559a857 'keep a presented takeover token; detach hidden blocks', a later commit on this PR line; Tokens doc updated at state.rs:5049-5053). That is exactly the proposed alternative. At head the claim is accurate at server level."
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "Design Q2: fixed 30 s grace vs client retry schedule 2,4,8,16,30 s"
+
+triage = "design_question"
+reason = "DECISIONS row 41 (and head fragment) fixes the grace at 30 s as the owner's choice ('Others are blocked ... for at most 30 s'); the finite grace is the stated tradeoff (state.rs ORPHAN_GRACE = 30 s on head and main, main state.rs:102). At head Missed::Broken is also fatal so the case is moot there."
+
+[[finding]]
+id = "F7"
+severity = "P3"
+title = "Design Q3: agents' acquire-lease refused for up to 30 s by a vanished client; SKILL.md silent"
+
+triage = "design_question"
+reason = "Documented in DECISIONS row 41 ('Others are blocked from a lost client's block for at most 30 s and can still disconnect it (C33)') and the fragment's Known limitations; agents can wait on lease-changed or disconnect-client (state.rs:524). Accepted tradeoff."
+
+[[finding]]
+id = "F8"
+severity = "P3"
+title = "Optional: 'not a client request: {other:?}' would format a second Hello with its takeover token (state.rs:422)"
+
+triage = "design_question"
+reason = "Head state.rs:434 (main state.rs:1968): the Failed goes only back to the sending connection, which supplied the token itself, so no cross-party disclosure. Pre-existing and not in the diff; hygiene only."
+

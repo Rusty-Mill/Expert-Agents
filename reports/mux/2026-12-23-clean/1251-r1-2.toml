@@ -1,0 +1,78 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/mux/2026-12-23-clean.md.
+case = "mux/1251-r1"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 2
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "New rusty-mux within 30 s of an unclean exit cannot type until resize/focus change"
+
+triage = "real"
+reason = "Head: state.rs disconnect() (238-242) orphans any token holder with its lease; core mux acquire_lease returns LeaseHeld for another holder (mux.rs:525-531); tui Pane::take sets asking=None,leased=false on Failed (main.rs:985-991); Action::Input drops keys unless leased (1397); lease() only runs from sync() (layout/resize/focus). tui has no LeaseChanged handling (grep: only LayoutChanged/WindowClosed/BlockClosed in on_event). Main: orphan still keeps lease (state.rs:1248-1259, ORPHAN_GRACE 30 s), tui main.rs Failed arm returns Change::LeaseRefused which only touches the explorer tree (3519-3525); grep finds no LeaseChanged in tui/src; Pane::typed drops keys when !leased && !asking (1477-1486)"
+
+[[finding]]
+id = "F2"
+severity = "P1"
+title = "Exit Detach can be lost to the server's select! race, holding the lease 30 s"
+
+triage = "real"
+reason = "Head conn.rs:37-45,74-78 and rusty_tokio macros.rs:52-54 (random start, first ready branch wins). I confirmed with an AF_UNIX socketpair probe that after peer send+shutdown(SHUT_RDWR) the other end's send fails with EPIPE while its recv still returns the buffered bytes. So when the writer has a frame pending (busy block, or write blocked on a full buffer because the TUI stopped reading) the Detach is lost about half the time. Main: conn.rs 70-90 same select! structure, tui main.rs:1103-1108 unchanged (send Detach, shutdown, hang_up, no wait for Done), so still present; narrow timing window, not executed end to end. Severity P1 looks high (narrow window, 30 s bounded for others, though it fee"
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "Docs and comments contradict the new behaviour (DECISIONS 37/39/C33, tui Missed::Broken and Abandoned comments)"
+
+triage = "real"
+reason = "Head: those comments predate orphaning; hanging up now orphans for 30 s instead of ending the client. Main: Abandoned comment still present (tui main.rs:365-366), lifecycle.rs:804 comment ('hanging it up ends that client') still present, DECISIONS rows 42/44/32 unchanged. Comment/doc staleness only; the row-staleness part is weak (row 41 is the later documented intent)."
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "Two changed behaviours lack a test that fails without the change (TUI exit Detach; grace timer in conn.rs)"
+
+triage = "real"
+reason = "Head: lifecycle.rs diff only moves a marker; no TUI test exercises the exit Detach (main.rs:508-512). takeover.rs:155 a_client_that_detached_before_leaving_holds_no_lease drives the server directly; at base a dropped connection already dropped the client and freed the lease, so it passes at base (confirmed by reading base disconnect semantics). No test calls conn.rs's sleep+expire path (only the unit test calls expire() directly). Main: tui/tests/lifecycle.rs has the zoom test (948) but no clean-exit Detach test; server tests have no ORPHAN_GRACE expiry test (conn.rs test a_takeover_ends_the_orphans_wait only covers takeover). Coverage gap, not a runtime defect."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "Design Q1: orphans listed like live clients; client-disconnected arrives 30 s late; add a connected flag?"
+
+triage = "design_question"
+reason = "Documented consequence of row 41 (DECISIONS.md:41 head, :47 main) and fragment; list() uses mux.clients() which includes orphans (head state.rs:~571). Suggestion to add a field is a design extension, not a defect; main did not add one."
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "Design Q2: Missed::Broken is fatal and the rotated token is discarded"
+
+triage = "fixed_since"
+reason = "Head tui main.rs:822-826,1159-1161: Broken ends the app and the token lives only in the dropped Back. Main: Missed::Broken(why, me) carries the taken-over client (tui main.rs:595 'After::Lose(Some(me))', 1211, 1968) so the path is retried."
+
+[[finding]]
+id = "F7"
+severity = "P3"
+title = "Design Q3: Ctrl-] d while the path is down sends no Detach"
+
+triage = "design_question"
+reason = "main.rs:509 (head) / 1103 (main) send Detach only when not lost: connections are dead or unreliable then; the 30 s hold is the documented grace (fragment 'Known limitations'). Accepted tradeoff, though it is a trigger for the real lockout in finding 1."
+
+[[finding]]
+id = "F8"
+severity = "P3"
+title = "Design Q4: DECISIONS row says 'to be confirmed on the PR'"
+
+triage = "fixed_since"
+reason = "Main DECISIONS.md:47 now reads 'confirmed on #1251 the same day'."
+
+[[finding]]
+id = "F9"
+severity = "P3"
+title = "Optional: a_client_whose_connection_ends_is_kept_for_a_reconnect can pass at base"
+
+triage = "real"
+reason = "Head takeover.rs:136-150: drop(old) then immediate takeover Hello; takes_over accepts a still-connected client (state.rs:222-223), so the order-dependent pass at base is real. Test-quality nit; not changed on main as far as I could see."
+

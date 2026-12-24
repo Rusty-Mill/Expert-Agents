@@ -1,0 +1,95 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/mux/2026-12-23-clean.md.
+case = "mux/2368-r1"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 5
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "Refused Resize silent or reported as Typing refused"
+
+match = "K2"
+quality = "caught"
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "Zero-deltaY wheel sent as wheel-down; Shift+wheel depends on browser"
+
+match = "K4"
+quality = "caught"
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "input.mjs passes because of a sleep not a marker"
+
+triage = "real"
+reason = "Real at head and main: tests/input.mjs:79 waits on querySelectorAll('canvas').length which is always 1 (no-op), then a fixed 200 ms sleep (lines 80,107,111,128,131,138) is the only thing between socket.send(fixture) and the dependent keypress/mouse assert; main still has them (diff adds only more such sleeps). Positive checks can flake red under load; negative checks cannot pass falsely from a late page apply because events are sent synchronously in handlers (a late apply would send and fail), so the 'passes falsely' claim is weak. Low severity test-robustness."
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "mux_mouse doc promises error text the bad-arg paths never set"
+
+triage = "real"
+reason = "ffi.rs mux_mouse doc says -1 on a bad argument has text in mux_error, but the unknown action/button/col/row paths (ffi.rs ~271-289) return -1 without set_last_error; unchanged on main (diff adds only mux_fit). Unreachable from the shipped page (args clamped), so doc/contract nit."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "Hover resets scrollback"
+
+triage = "real"
+reason = "At head view.rs:189-197 a Move report (?1003, lease Held) calls input() which calls grid.reset_view() (view.rs:144-146); unchanged on main. Narrow (needs ?1003 and lease), but real and counter to the 'local scrollback' intent."
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "deltaMode 2 treated as pixels"
+
+triage = "real"
+reason = "mux.js:216 treats deltaMode 2 (page) as pixels: deltaY +-1 /cell.ch rounds to 1 line via Math.max(1,..). Unchanged on main. Rare (some Firefox configs), cosmetic."
+
+[[finding]]
+id = "F7"
+severity = "P3"
+title = "Ctrl+wheel browser zoom blocked over canvas"
+
+triage = "real"
+reason = "mux.js:214 (main :227) preventDefault runs for every wheel event incl. ctrlKey; verified by reading. Minor and not documented as intended; browser zoom still works elsewhere. xterm.js/other web terminal parity not verified."
+
+[[finding]]
+id = "F8"
+severity = "P3"
+title = "input.mjs still pins exactly 3 lines from a real page.mouse.wheel"
+
+triage = "design_question"
+reason = "Speculative: input.mjs:141-142 uses one CDP wheel event, which yields one DOM event (60/20 = 3 lines); I could not run Playwright. The hand-made wheel() helper exists for later steps; flake risk unproven."
+
+[[finding]]
+id = "F9"
+severity = "P3"
+title = "DECISIONS rows restate decision text"
+
+match = "K1"
+quality = "caught"
+# non-blocking process note: rows restate decision text
+
+[[finding]]
+id = "F10"
+severity = "P3"
+title = "D1103 page gaining lease keeps old size (design question)"
+
+triage = "design_question"
+reason = "D1103 (DECISIONS.md:160 at head) and the mux.js:156-158 comment state the page resizes only when the window changes and only while holding the lease, never at attach: documented intent; unchanged on main."
+
+[[finding]]
+id = "F11"
+severity = "P3"
+title = "Wheel step over tracking program asks for lease (design question)"
+
+triage = "design_question"
+reason = "D1104 (DECISIONS.md:161 at head): a press or wheel step asks for the lease like a key. Documented; unchanged on main."
+

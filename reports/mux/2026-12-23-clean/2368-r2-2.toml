@@ -1,0 +1,30 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/mux/2026-12-23-clean.md.
+case = "mux/2368-r2"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 2
+
+[[finding]]
+id = "F1"
+severity = "P2"
+title = "View::fit doc says in that ratio but only width shrinks"
+
+triage = "real"
+reason = "view.rs:240-242 (unchanged on main): doc says 'in that ratio', but the loop at :253-255 only lowers cols once the retained-cell limit binds; round_trip.rs:1044 asserts 'only the width gives' (fit(512,72) -> c<512, r==72). Ratio is kept only for the MAX_SCREEN_CELLS branch. Comment is inaccurate; doc-only. Severity P2 overstates a comment fix."
+
+[[finding]]
+id = "F2"
+severity = "P3"
+title = "Prefix rusty_term on global numbers"
+
+triage = "design_question"
+reason = "AGENTS.md:71-72 says only that a legacy number below 1001 goes with its project; it does not forbid a project label on a global number, and the memory ids resolve. docs/projects/mux/DECISIONS.md:159-162 at head use the prefix, and main's new row (D1217, 32e51f063) uses the same form, so it is the pack expert's standing convention. Minor style, no lookup failure shown."
+
+[[finding]]
+id = "F3"
+severity = "P3"
+title = "#hint says wheel scrolls history"
+
+triage = "real"
+reason = "index.html:25 (same on main): hint says 'Wheel ... scrolls the history' unconditionally, but mux.js:214 (reporting(e)) sends the wheel to the program when mouse tracking is on and Shift is not held; the change fragment states the Shift exception. User-facing hint is incomplete; cosmetic."
+

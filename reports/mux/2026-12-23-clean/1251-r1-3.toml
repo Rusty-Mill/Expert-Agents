@@ -1,0 +1,79 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/mux/2026-12-23-clean.md.
+case = "mux/1251-r1"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 3
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "TUI hangs up panes it stops showing (zoom) without Detach, leaving a ghost client holding the lease for 30 s"
+
+match = "K2"
+quality = "caught"
+# pane hidden by zoom keeps its lease through the grace
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "Token rule misses a takeover with no request after its Welcome"
+
+match = "K1"
+quality = "caught"
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "'Detach before exit, then leave at once' is not what the server does"
+
+triage = "real"
+reason = "Head: Detach (state.rs:399) only detaches; tokens stay, so disconnect() (238) still orphans the client; list() uses mux.clients() (state.rs:~571) which includes orphans. Comment tui/src/main.rs:505-507 'Detached, a server drops each block's client at once' is therefore false (DECISIONS row 41 'leaves at once' and the fragment 'only an idle control client lingers' are incomplete). Still on main: tui main.rs:1100-1102 identical comment, state.rs disconnect() 1257-1259 still orphans token holders, DECISIONS.md:47 still says 'its idle control client lingers'. Documentation inaccuracy, behaviour itself is the documented design."
+
+[[finding]]
+id = "F4"
+severity = "P2"
+title = "DECISIONS contradicts itself (rows 37/39/27) and changed behaviour lacks guarding tests"
+
+triage = "real"
+reason = "Head: lifecycle.rs diff only moves a marker; no TUI test exercises the exit Detach (main.rs:508-512). takeover.rs:155 a_client_that_detached_before_leaving_holds_no_lease drives the server directly; at base a dropped connection already dropped the client and freed the lease, so it passes at base (confirmed by reading base disconnect semantics). No test calls conn.rs's sleep+expire path (only the unit test calls expire() directly). Main: tui/tests/lifecycle.rs has the zoom test (948) but no clean-exit Detach test; server tests have no ORPHAN_GRACE expiry test (conn.rs test a_takeover_ends_the_orphans_wait only covers takeover). Coverage gap, not a runtime defect. Docs half: rows still unamend"
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "Design Q1: should TAKEOVER be asked for only with --ssh (local TUI has no rejoiner)?"
+
+triage = "design_question"
+reason = "CONTROL/PANE consts request TAKEOVER unconditionally (tui main.rs:82-89 head); the fragment documents 'a client that dies without detaching keeps its lease for up to 30 s'. Policy choice for the owner; it is the root cause that makes finding 1 of reports 1/2 reachable."
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "Design Q2: agents see ghost clients and late events; add connected/orphan indicator"
+
+triage = "design_question"
+reason = "Documented consequences of DECISIONS row 41 / fragment; mitigations (lease-changed, disconnect-client) exist. No indicator added on main."
+
+[[finding]]
+id = "F7"
+severity = "P3"
+title = "Design Q3: reattaching within 30 s after Ctrl-] d while down or after Broken leaves the person unable to type"
+
+triage = "real"
+reason = "Head: state.rs disconnect() (238-242) orphans any token holder with its lease; core mux acquire_lease returns LeaseHeld for another holder (mux.rs:525-531); tui Pane::take sets asking=None,leased=false on Failed (main.rs:985-991); Action::Input drops keys unless leased (1397); lease() only runs from sync() (layout/resize/focus). tui has no LeaseChanged handling (grep: only LayoutChanged/WindowClosed/BlockClosed in on_event). Main: orphan still keeps lease (state.rs:1248-1259, ORPHAN_GRACE 30 s), tui main.rs Failed arm returns Change::LeaseRefused which only touches the explorer tree (3519-3525); grep finds no LeaseChanged in tui/src; Pane::typed drops keys when !leased && !asking (1477-1486)"
+
+[[finding]]
+id = "F8"
+severity = "P3"
+title = "Optional: orphan keeps read half and 64 KiB buffer open during the grace"
+
+triage = "fixed_since"
+reason = "Head conn.rs:47-51: rd and frames live through sleep(ORPHAN_GRACE) and the Arc<UnixStream> keeps the fd open (rusty_tokio unix_socket.rs 1127-1131). Main conn.rs:98-100: 'drop((rd, frames))' before waiting."
+
+[[finding]]
+id = "F9"
+severity = "P3"
+title = "Optional: a_client_whose_connection_ends_is_kept_for_a_reconnect races EOF against Hello"
+
+triage = "real"
+reason = "Same as report 2 F9; head takeover.rs:136-150, takes_over accepts connected clients (state.rs:222-223)."
+

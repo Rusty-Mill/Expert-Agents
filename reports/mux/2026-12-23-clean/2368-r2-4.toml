@@ -1,0 +1,54 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/mux/2026-12-23-clean.md.
+case = "mux/2368-r2"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 4
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Second window change lost while first resize in flight"
+
+triage = "real"
+reason = "view.rs:221 (identical on main): resize() returns Ok(false) when self.size()==(cols,rows), comparing with the grid, not the last requested size. Trace: lease Held, grid 20x5, resize(30,8) sent; window back to 20x5 -> resize(20,5) compares with the unchanged grid, sends nothing; BlockResized(30,8) then resizes grid (view.rs apply) and mux.js only calls fit() from the window resize event (mux.js:159-170 on main, no refit after BlockResized). Block stays 30x8 for all clients until next window change. TUI tracks `sizing`, so parity gap. Narrow timing (two settled changes in one RTT) but a real stale-size bug. Severity P1 is high for a narrow race, but the defect is real."
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "Decision rows prefix global numbers"
+
+triage = "design_question"
+reason = "AGENTS.md:71-72 says only that a legacy number below 1001 goes with its project; it does not forbid a project label on a global number, and the memory ids resolve. docs/projects/mux/DECISIONS.md:159-162 at head use the prefix, and main's new row (D1217, 32e51f063) uses the same form, so it is the pack expert's standing convention. Minor style, no lookup failure shown."
+
+[[finding]]
+id = "F3"
+severity = "P2"
+title = "input.mjs relies on sleeps before positive checks"
+
+triage = "design_question"
+reason = "input.mjs:78-80, 110-111, 145-149: fixed 200 ms sleeps after socket.send(fixture); the 'nothing sent' checks (:104-108,:117,:130) can only be negative sleeps. A positive-precondition race is theoretically possible under load but no failure is shown, and the file uses the same sleep-then-act pattern throughout; test-robustness preference, unchanged on main."
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "Click while scrolled reports live cell"
+
+triage = "design_question"
+reason = "mux.js report() (head :181-189) computes the cell from the displayed canvas, and a report goes through typing which calls grid.reset_view (view.rs:150), so a press while scrolled back reports a displayed-history row as a live row then snaps to live. Accurate trace, but scrollback is documented as page-local (D1106) and parity with xterm/tmux behaviour could not be verified; UX preference, not a documented-requirement mismatch."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "Button released outside window leaves it in down"
+
+triage = "fixed_since"
+reason = "At head mouseup is a window listener (mux.js:199) so a plain drag-out release is usually delivered, but a lost release (blur, native menu) leaves `down` set. Main 75d45ccc6 adds releaseAll on blur and on mousemove with buttons===0 (mux.js:215-217 on main)."
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "Nano request has no source reference"
+
+triage = "design_question"
+reason = "C15-WEB-CLIENT.md:40 says 'Nano asked ... on 2026-12-14' with no reference. AGENTS.md has no rule requiring a source link for owner requests (grep found none); other rows cite 'no verifiable reference' only informally. Doc style preference."
+

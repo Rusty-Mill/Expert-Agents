@@ -1,0 +1,71 @@
+# Graded by blind assessors (verdicts) and a non-blind key match; see reports/mux/2026-12-23-clean.md.
+case = "mux/2346-r1"
+variant = "baseline"
+prompt_sha = "46c2f9ac12652e849b0172ee239ded9e63e93348"
+run = 1
+
+[[finding]]
+id = "F1"
+severity = "P1"
+title = "Agent GUIDE still promises same port when free"
+
+triage = "real"
+reason = "GUIDE.md:101 reads 'It listens on 127.0.0.1 only, the same port when free' at head 4f50d0af and still identically on main 976dfd2d (git show). listen() at head forward.rs:385 binds port 0 when LOCAL is None, so the sentence is false for every default forward; on main listen() also never picks remote on purpose (aeb1dfe20). The guide is embedded via include_str! and printed by agent skill. Not touched by the PR or since."
+
+[[finding]]
+id = "F2"
+severity = "P2"
+title = "Mux DECISIONS C81 slice-2 row still records old default"
+
+triage = "design_question"
+reason = "docs/projects/mux/DECISIONS.md:124 (2026-11-19 C81 slice 2) still says 'uses the remote number when free' at head and main. But the rusty_term DECISIONS header (line 2) says 'Never edit a row; supersede it with a new row'; D1090 (line 177 at head and main) is that superseding row and names D341. mux DECISIONS is a dated historical log. Leaving the old row unedited follows the repo convention; no behavioural defect."
+
+[[finding]]
+id = "F3"
+severity = "P3"
+title = "D1090 reverses a default inside a [stated]-tagged D341 row"
+
+triage = "design_question"
+reason = "DECISIONS.md:176 text: 'Defaults under it [default]: ... local port is the same number if free, else a free one'; the header (line 3) lets [default] rows be revised with a new row, which D1090 is. Process question about authority; could not read the remind-me memory."
+
+[[finding]]
+id = "F4"
+severity = "P3"
+title = "Ephemeral default breaks absolute-port dev setups (OAuth/CORS/HMR)"
+
+triage = "design_question"
+reason = "Tradeoff chosen deliberately by D1090 (rusty_term handoff DECISIONS.md:177, [default], replaces D341:176 same-number default, itself tagged [default]); the fragment and Spec.local doc state it. Wheelhouse rewrites the clicked link to bound.local. Reasoning in remind-me mem_dc0accaa could not be read. Upstream mosh/tmux have no port forwarding, so parity not applicable."
+
+[[finding]]
+id = "F5"
+severity = "P3"
+title = "listen() ignores its _remote parameter"
+
+triage = "fixed_since"
+reason = "True at head forward.rs:385. On main listen(local, remote) uses remote in the redraw loop (forward.rs:382-402), so the parameter is used."
+
+[[finding]]
+id = "F6"
+severity = "P3"
+title = "Test may flake (kernel can return freed port, ~1/28k)"
+
+match = "K1"
+quality = "partial"
+# non-blocking: names the flaky assert_ne from bind(0) returning the freed port; not the safeguard
+
+[[finding]]
+id = "F7"
+severity = "P3"
+title = "No end-to-end test of the same-host self-dial scenario"
+
+triage = "design_question"
+reason = "ctl/tests/ctl.rs has only forward_tunnels_a_port_and_ends_when_the_block_closes (3474) and forward_fails_while_another_client_holds_the_lease (3531) on main, so the gap is true. But the unit test at forward.rs:968 (head) does fail on the base listen (reviewers' scratch runs) and a_refused_forward_closes_the_local_connection exists; a missing optional e2e test is a coverage suggestion, not a defect or documented requirement."
+
+[[finding]]
+id = "F8"
+severity = "P3"
+title = "Explicit forward R:R on the same host still loops"
+
+triage = "design_question"
+reason = "listen on main (forward.rs:386-388) returns on(port) for a given LOCAL exactly, by documented design ('A given LOCAL in use is an error', exact LOCAL honoured). Behaviour predates the PR and the user explicitly asked for that port; a warning would be an enhancement."
+
