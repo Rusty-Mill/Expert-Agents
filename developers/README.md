@@ -101,7 +101,7 @@ and `bench/fix/`. A case set names one developer; every command takes the set.
   escapes, lock headers, `abs`, uppercase exponents, a huge `(-1) ** n`), and those were dropped; one more could not be written as a
   program the type checker accepts. The suite command (`SUITE["pythrust"]`) skips what
   the sandbox cannot run: native builds and links, the CPython-oracle suites, `fclone`, and
-  six CLI tests that build or fetch. The cases sit in the interpreter; none is in `infer`, `own`, `rc`, `lower` or `codegen`, so a
+  six CLI tests that build or fetch, and three manifest oracle tests that need CPython 3.13 exactly. Warm the cargo cache before `check` (the sandbox is offline). The cases sit in the interpreter; none is in `infer`, `own`, `rc`, `lower` or `codegen`, so a
   solve rate says nothing about those stages. Plant them with `bench.fix seed
   pythrust-seeded --clone <PythRust clone>`.
 

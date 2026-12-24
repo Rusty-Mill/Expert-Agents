@@ -53,7 +53,7 @@ SUITE = {"rusty-tokio": ["cargo", "test", "-p", "rusty_tokio", "--",
                          "_hanging_forever"],
          # The workspace minus what the sandbox cannot run (network off, no CPython 3.13,
          # nested native builds fail): native builds and links, the CPython oracle suites
-         # and fclone, plus six CLI tests that build or fetch. `check` verifies it passes.
+         # and fclone, plus six CLI tests that build or fetch and three manifest tests that need CPython 3.13. `check` verifies it passes.
          "pythrust": ["cargo", "test", "--locked", "--workspace", "--",
                       *(a for s in ("native", "cpython", "fclone", "link::",
                                     "a_built_program_reads_its_arguments",
@@ -61,7 +61,11 @@ SUITE = {"rusty-tokio": ["cargo", "test", "-p", "rusty_tokio", "--",
                                     "a_git_dependency_is_refused",
                                     "a_refused_thread_ends_the_program",
                                     "build_takes_option_like_directories_as_paths",
-                                    "every_exit_flushes_open_writers")
+                                    "every_exit_flushes_open_writers",
+                                    # tests/manifest.rs asserts CPython is exactly 3.13
+                                    "accepted_forms_parse_as_tomllib_parses_them",
+                                    "refused_forms_get_a_named_error",
+                                    "the_refused_corpus_holds_both_kinds")
                         for a in ("--skip", s))]}
 TEST_TIMEOUT_S = 1200
 # The whole suite from a fresh target dir: a full debug build plus every test, on a box
